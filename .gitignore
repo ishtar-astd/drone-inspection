@@ -1,0 +1,124 @@
+# 旧版项目及临时副本
+/Cloud-API-Demo-Web-main/
+/pilot-cloud-master/
+/drone-inspection/
+/ui-style-preview/
+
+# 本地资料
+/ariAreaLRC/
+/video/
+/output/
+/waylines/
+
+# 依赖及编译产物
+node_modules/
+.venv/
+__pycache__/
+target/
+dist/
+inspection-dist/
+.artifacts*/
+.vite-cache/
+.idea/
+.vscode/
+*.pyc
+*.log
+*.bundled_*.mjs
+*.timestamp-*.mjs
+
+# 压缩包
+*.zip
+*.rar
+*.7z
+
+# 模型及训练数据
+*.pt
+*.onnx
+*.pth
+*.engine
+runs/
+xz_dataset/
+new03*/
+pre/
+yolotest/
+
+# 视频及业务数据
+*.mp4
+*.MP4
+*.avi
+*.tif
+*.tiff
+*.npz
+*.sqlite3
+DJI_yolo/media/
+DJI_yolo/uploads/
+DJI_yolo/pictures/
+DJI_yolo/app01/datas/
+
+# 敏感配置
+.env
+.env.*
+!.env.example
+application.yml
+application.properties
+*.pem
+*.key
+*.postman_collection.json
+*.postman_environment.json
+
+# 本地说明及备份
+/*.txt
+/export-for-mac.ps1
+
+# YOLO 测试数据集
+/yolov12-main_feiyuanma/yolov12-main_feiyuanma/test/
+**/yolov12-main/examples/
+**/yolov12-main/logs/
+*.egg-info/
+
+# 前端测试图片
+/pilot-cloud-master-v2/mock/djiCatch/
+/pilot-cloud-master-v2/src/帧1.jpg
+/pilot-cloud-master-v2/src/帧2.png
+/pilot-cloud-master-v2/src/帧3.jpg
+
+# 包含本地配置信息的文档
+/运行指导书.md
+/迁移到macOS指导书.md
+/deploy-linux/部署指导书.md
+# Local credentials, private backups and generated files
+/.private-local/
+*.local.json
+*.local.sql
+*.local.ps1
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.bak
+*.dump
+*.sqlite
+*.sql.gz
+/deploy-linux/backups/
+/new-cloud-back-new/sql/cloud_sample.sql
+/pilot-cloud-master-v2/public/static/html/besizer.html
+/pilot-cloud-master-v2/public/static/html/cs1.html
+/pilot-cloud-master-v2/public/inspection-demo.html
+/pilot-cloud-master-v2/public/inspection-media/
+/DJI_yolo/app01/test_rtmp.py
+/DJI_yolo/app01/history/
+
+/DJI_yolo/sort/data/train/
+/pilot-cloud-master-v2/mock/dock wayline.*
+/deploy-linux/dumps/
+/deploy-linux/migration/
+/migration/
+/deploy-linux/scripts/*.local.json
+application.yaml
+application-*.yml
+application-*.yaml
+application-*.properties
+*.env
+!.env.example
+**/*.sql.bak
+*.env.local

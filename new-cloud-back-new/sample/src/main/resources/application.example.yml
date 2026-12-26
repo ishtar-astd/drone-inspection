@@ -1,0 +1,103 @@
+server:
+  port: 8004
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  application:
+    name: cloud-api-sample
+  datasource:
+    druid:
+      type: com.alibaba.druid.pool.DruidDataSource
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: jdbc:mysql://127.0.0.1:3306/cloud_sample?useSSL=false&allowPublicKeyRetrieval=true
+      username: REPLACE_SPRING_DATASOURCE_DRUID_USERNAME
+      password: REPLACE_SPRING_DATASOURCE_DRUID_PASSWORD
+      initial-size: 10
+      min-idle: 10
+      max-active: 20
+      max-wait: 60000
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 0
+    username: ''
+    password: ''
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+  servlet:
+    multipart:
+      max-file-size: 2GB
+      max-request-size: 2GB
+jwt:
+  issuer: REPLACE_JWT_ISSUER
+  subject: REPLACE_JWT_SUBJECT
+  secret: REPLACE_JWT_SECRET
+  age: 86400
+mqtt:
+  BASIC:
+    protocol: MQTT
+    host: 127.0.0.1
+    port: 1883
+    username: REPLACE_MQTT_BASIC_USERNAME
+    password: REPLACE_MQTT_BASIC_PASSWORD
+    client-id: mqttx_94fa6436
+    path: null
+  DRC:
+    protocol: WS
+    host: 127.0.0.1
+    port: 8083
+    path: /mqtt
+    username: REPLACE_MQTT_DRC_USERNAME
+    password: REPLACE_MQTT_DRC_PASSWORD
+cloud-sdk:
+  mqtt:
+    inbound-topic: sys/product/+/status,thing/product/+/requests
+url:
+  manage:
+    prefix: manage
+    version: /api/v1
+  map:
+    prefix: map
+    version: /api/v1
+  media:
+    prefix: media
+    version: /api/v1
+  wayline:
+    prefix: wayline
+    version: /api/v1
+  storage:
+    prefix: storage
+    version: /api/v1
+  control:
+    prefix: control
+    version: /api/v1
+oss:
+  enable: true
+  provider: minio
+  endpoint: http://127.0.0.1:9000
+  access-key: REPLACE_OSS_ACCESS_KEY
+  secret-key: REPLACE_OSS_SECRET_KEY
+  bucket: cloud
+  expire: 3600
+  region: cn-hangzhou
+  object-dir-prefix: wayline
+logging:
+  level:
+    com.dji: debug
+  file:
+    name: ./logs/cloud.log
+ntp:
+  server:
+    host: localhost
+cloud-api:
+  app:
+    id: REPLACE_CLOUD_API_APP_ID
+    key: REPLACE_CLOUD_API_APP_KEY
+    license: REPLACE_CLOUD_API_APP_LICENSE
+livestream:
+  url:
+    rtmp:
+      url: rtmp://127.0.0.1:1935/live/

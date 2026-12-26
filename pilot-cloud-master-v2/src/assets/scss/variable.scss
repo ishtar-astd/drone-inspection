@@ -1,0 +1,14 @@
+// 导航栏尺寸变量
+$base-menu-width: 210px;       // 导航栏展开宽度
+$base-menu-min-width: 64px;    // 导航栏折叠宽度
+$base-tabbar-height: 50px;     // 顶部栏高度
+$base-menu-logo-height: 60px;  // Logo区域高度
+$base-logo-width: $base-menu-width; // Logo区域宽度（与导航栏展开宽度一致）
+
+// 科技感配色变量
+$tech-primary: #00ccff;
+$tech-light: #00ffff;
+$tech-bg-dark: #0f172a;        // 导航栏背景主色
+$tech-bg-light: #1e293b;
+$tech-text-default: #b8d4ff;   // 导航栏默认文字色
+$tech-text-active: #00ffff;    // 导航栏激活文字色

@@ -1,0 +1,66 @@
+.telemetry div+div { margin-top:12px }
+.telemetry b { font-weight:550 }
+.file-select,.result-row {
+  width:100%; padding:13px; min-height:44px; border-radius:7px; background:var(--panel); color:var(--text); border:1px solid var(--edge);
+  display:flex; align-items:center; gap:10px; text-align:left;
+}
+.file-select .icon:last-child { color:var(--accent) }
+.file-select span { flex:1; text-overflow:ellipsis; overflow:hidden; white-space:nowrap }
+.paging { margin-top:8px; display:flex; align-items:center; justify-content:center; gap:12px; font-size:13px }
+.paging button { width:38px; height:34px }
+.paging .icon { width:16px }
+.results h2 span { color:var(--accent); padding-left:6px }
+.result-row { margin-top:11px; padding:0 10px 0 13px }
+.result-row .icon { color:var(--muted); width:16px }
+.result-row.focused { border-color:#ff9555 }
+.result-row button { min-height:48px }
+.finding { flex:1; justify-content:start }
+.finding b { color:#ffa666; font-weight:600 }
+.finding small { margin-left:auto }
+.viewer { display:flex; flex-direction:column; animation:switch .45s ease-out; background:var(--command-background) }
+@keyframes switch { from { opacity:.25 } }
+.viewport { position:relative; flex:1; overflow:hidden; display:grid; place-items:center }
+.frame { position:absolute; user-select:none; width:0; height:0 }
+.frame>img,.frame>video { width:100%; height:100%; pointer-events:none; display:block }
+.frame.marking { touch-action:none; cursor:crosshair }
+.marking .outline { pointer-events:none }
+.camera-label,.guide { position:absolute; left:22px; top:20px; display:flex; gap:10px; align-items:center; font-size:13px; padding:9px 15px; pointer-events:none }
+.camera-label span+span { border-left:1px solid var(--edge); padding-left:12px; color:#ffc785 }
+.guide { left:50%; top:auto; bottom:5%; transform:translateX(-50%); white-space:nowrap; color:var(--accent) }
+.reticle { position:absolute; width:46px; height:46px; opacity:.85; filter:drop-shadow(0 2px 3px #000) }
+.reticle::before,.reticle::after { content:""; position:absolute; background:linear-gradient(90deg,white 32%,transparent 32% 68%,white 68%); width:100%; height:2px; top:50% }
+.reticle::after { transform:rotate(90deg) }
+.outline { position:absolute; border:2px solid #ff793d; background:#ff783221; box-shadow:0 1px 6px #0008; animation:appear .35s ease-out }
+.outline span { position:absolute; left:-2px; bottom:100%; color:white; font-size:13px; background:#bd4111; padding:4px 9px; white-space:nowrap; border-radius:4px 4px 0 0 }
+.outline span.inset { top:100%; bottom:auto }
+.outline span.end { right:-2px; left:auto }
+.outline:hover,.outline.selected { outline:2px solid white; outline-offset:2px; background:#ff783244 }
+.draft { pointer-events:none; animation:none; border-color:var(--accent); background:#31dbee22 }
+@keyframes appear { from { transform:scale(1.2); opacity:.2 } }
+.error { display:grid; justify-items:center; text-align:center; padding:0 16px; gap:12px; font-size:14px; color:var(--muted) }
+.error .icon { width:42px; height:42px }
+.error b { color:var(--text) }
+@media(max-width:760px) {
+  .camera-label { top:10px; left:10px; font-size:12px; padding:7px 10px }
+  .outline span { font-size:11px; padding:2px 4px }
+  .file-select { min-height:38px; padding:8px 12px }
+  .result-row { margin-top:6px }
+  .result-row button { min-height:36px }
+  .player { padding:4px 12px; gap:9px }
+}
+@media(min-width:961px) {
+  .viewer { margin-right:calc(var(--right) + var(--space) * 2) }
+}
+@media(max-width:960px) {
+  .viewing .right-cards>.module-card:first-child { grid-column:span 2 }
+  .viewing .right-cards>.module-card:first-child .card-header { border:none }
+}
+#threshold { width:100%; margin:9px 0; accent-color:var(--accent) }
+.prediction { color:var(--muted); font-size:13px }
+.hint.model { color:var(--ok) }
+.hint.issue { color:var(--command-danger) }
+.result-row .finding small { font-size:14px; font-weight:600; color:var(--accent) }
+.outline span { font-size:12px; padding:3px 6px }
+.outline.selected { z-index:2 }
+.frame.marking .outline { pointer-events:none }
+@media(max-width:600px) { .outline span { font-size:10px; padding:2px 3px } }

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="studio.ilocation.porstgreSQLServer.dao.historyPointDao">
+    <!-- 实现获取全部要素 -->
+    <select id="getHistoryPointList" resultType="studio.ilocation.porstgreSQLServer.entities.historyPoint">
+        SELECT * FROM historyRouter;
+    </select>
+    <select id="getHistoryPointById" resultType="studio.ilocation.porstgreSQLServer.entities.historyPoint">
+        SELECT * FROM historyRouter WHERE id = #{id};
+    </select>
+    <delete id="deleteHistoryPointById" parameterType="int">
+        DELETE FROM historyRouter WHERE id = #{id};
+    </delete>
+    <insert id="insertHistoryPoint" parameterType="studio.ilocation.porstgreSQLServer.entities.historyPoint">
+    INSERT INTO historyRouter (id, line, lineType, name, description, path, createTime) VALUES (#{id}, #{line}, #{lineType}, #{name}, #{description}, #{path}, #{createTime});
+    </insert>
+    <update id="updateHistoryPoint" parameterType="studio.ilocation.porstgreSQLServer.entities.historyPoint">
+        UPDATE historyRouter SET
+            line = #{line},
+            lineType = #{lineType},
+            name = #{name},
+            description = #{description},
+            path = #{path},
+            createTime = #{createTime}
+        WHERE id = #{id};
+    </update>
+</mapper>

@@ -1,0 +1,124 @@
+// 项目提供scss全局变量
+
+
+
+// 左侧菜单宽度
+$base-menu-width:180px;
+
+//左侧菜单高度
+// $base-menu-height:calc(100vh - $base-tabbar-height);
+
+// 左侧菜单背景颜色
+// $base-menu-background:linear-gradient(135deg, rgba(151, 51, 255, 0.3) 0%, rgba(82, 106, 255, 0.4) 42%, rgba(17, 185, 255, 0.3) 100%);
+//使背景颜色失效
+$base-menu-background:h;
+
+
+// 上面导航背景颜色
+$base-tabbar-background:url('../../src/assets/images/myindex/image/067.png') no-repeat center;
+
+// $base-tabbar-background:linear-gradient(135deg, rgba(23, 22, 23, 1) 0%, rgba(82, 106, 255, 0.4) 42%, rgba(17, 185, 255, 0.3) 100%);
+// 顶部导航栏高度
+$base-tabbar-height:64px;
+
+
+// 内容框颜色
+// $base-main-background:url('../../src/assets/images/screen/bg.webp') no-repeat center;
+
+$base-main-background:linear-gradient(135deg, rgba(82, 104, 111, 0) 0%, rgba(236, 237, 243, 0.1) 42%, rgba(162, 167, 170, 0.5) 100%);
+
+// url('../../src/assets/images/screen/bg.webp') no-repeat center
+
+
+
+//左侧菜单logo高度、
+$base-menu-logo-height:64px;
+
+//左侧菜单logo右侧文字的大小
+$base-logo-title-fontSize:20px;
+//左侧logo宽度
+$base-logo-width:180px;
+//logo颜色
+
+// $base-logo-color:rgba(21, 187, 242);
+
+//linear-gradient(135deg, rgba(21, 187, 242, 0.3) 0%, rgba(176, 182, 218, 0.4) 42%, rgba(35, 100, 128, 0.3) 100%);
+//lightcyan
+//white
+$base-logo-color:lightcyan;
+
+
+//折叠最小宽度
+$base-menu-min-width:65px;
+$main-text-color: #000;
+$header-height: 52px;
+// Auxiliary color
+$info: #1fa3f6;
+$success: #28d445;
+$danger: #e70102;
+$alarm: #ffcc00;
+$warning: #ffcc00;
+$error: #e70102;
+
+// 品牌色
+$primary: #2d8cf0;
+$primary-click: #2b85e4;
+$primary-hover: #5cadff;
+$primary-hover-dropdown: rgba($primary-hover, 0.2);
+$primary-disabled: #274d75;
+// 辅助色拓展
+$danger-hover: #ff4d4e;
+$danger-active: #d40001;
+$menu-primary: #464c5b; // tab菜单主题色
+// 图标颜色
+$ic-white-normal: #fff;
+$ic-black-normal: #4e4e4e;
+$ic-hover: #a7a7a7;
+$ic-disabled: #5f5f5f;
+$ic-selected: #1088f2;
+// 中性色-黑
+$dark-bg-light: #868688; // 背景色浅色
+$dark-btn-hover: #5d5f61; // 按钮 hover 色
+$dark-border: #4f4f4f; // 边框色
+$dark-btn-disabled: #3c3c3c; // 按钮主色禁用
+$dark-border-secondary: #393939; // 第二边框色
+$dark-basic-primary: #232323; // 第一基础底色
+$dark-basic-secondary: #282828; // 第二基础底色
+$dark-highlight: #232323; // 高亮色
+$dark-disable: #444444; // 置灰底色
+$dark-project-disabled: #292929;
+// 中性色-白
+$light-bg-primary: #fff; // 1 背景
+$light-bg-secondary: #f7f9fa; // 2 背景
+$light-divider: #e8eaec; // 3 分割线
+$light-border: #dcdee2; // 4 边框
+$light-disabled: #c5c8ce; // 5 失效
+$light-auxiliary: #808695; // 6 辅助图标
+$light-main-text: #515a6e; // 7 正文 ？用处
+$light-title: #17233d; // 8 标题 ？用处
+$light-bg-menu: #3b3e40; // 9 菜单栏背景色  ？用处
+$light-border-secondary: #e8e8e8; // 第二边框色
+
+// 字体
+// 白色
+$text-white-basic: #fff; // 基础色
+$text-white-main: rgba($text-white-basic, 1); // 正文
+$text-white-secondary: rgba($text-white-basic, 0.45); // 次级
+$text-white-disabled: rgba($text-white-basic, 0.25); // 置灰
+// 黑色
+$text-black-basic: #000000; // 基础色
+$text-black-emphasize: rgba($text-black-basic, 0.85); // 强调
+$text-black-main: rgba($text-black-basic, 0.65); // 正文
+$text-black-secondary: rgba($text-black-basic, 0.45); // 次要
+$text-black-disabled: rgba($text-black-basic, 0.25); // 置灰
+$text-link: $primary;
+$text-danger: $danger;
+// 标签
+$tag-green: #19be6b;
+// 滚动条等颜色
+$scroll-bar: #c5c8ce;
+$scroll-bar-dark: #5f5f5f;
+
+// 选择框
+
+$select-disabled: #d8d8d8;

@@ -1,0 +1,7 @@
+train: D:\data\a_datasets\train\images  # train images (relative to 'path') 4 images
+val: D:\data\a_datasets\test\images  # val images (relative to 'path') 4 images
+
+nc: 1
+
+# class names
+names: ['Trash']

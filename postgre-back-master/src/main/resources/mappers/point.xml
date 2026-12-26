@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="studio.ilocation.porstgreSQLServer.dao.pointDao">
+    <!-- 实现获取全部要素 -->
+    <select id="getPointList" 
+            resultType="String">
+         <!-- 按照一个对象的方式使用嵌套查询语句 -->
+        SELECT jsonb_build_object(
+                'type', 'FeatureCollection',
+                'features', jsonb_agg(feature)
+            ) AS feature_collection
+        FROM (
+            SELECT jsonb_build_object(
+                    'type', 'Feature',
+                    'properties', jsonb_build_object(
+                        'id', point.id,
+                        'index', point.index,
+                        'useGlobalHeight', point.useglobalheight,
+                        'ellipsoidHeight', point.ellipsoidheight,
+                        'height', point.height,
+                        'useGlobalSpeed', point.useglobalspeed,
+                        'waypointSpeed', point.waypointspeed,
+                        'useGlobalHeadingParam', point.useglobalheadingparam,
+                        'useGlobalTurnParam', point.useglobalturnparam,
+                        'useStraightLine', point.usestraightline,
+                        'gimbalPitchAngle', point.gimbalpitchangle,
+                        'isRisky', point.isrisky
+                    ),
+                    'geometry', ST_AsGeoJSON(point.point)::jsonb
+                ) AS feature
+            FROM public.point
+            ORDER BY point.id 
+        ) AS subquery;
+    </select>
+    <!-- 根据id获取要素调用 -->
+    <select id="getPointById"
+            resultType="String">
+         SELECT jsonb_build_object(
+            'type', 'Feature',
+            'properties', jsonb_build_object(
+                'id', point.id,
+                'index', point.index,
+                'useGlobalHeight', point.useglobalheight,
+                'ellipsoidHeight', point.ellipsoidheight,
+                'height', point.height,
+                'useGlobalSpeed', point.useglobalspeed,
+                'waypointSpeed', point.waypointspeed,
+                'useGlobalHeadingParam', point.useglobalheadingparam,
+                'useGlobalTurnParam', point.useglobalturnparam,
+                'useStraightLine', point.usestraightline,
+                'gimbalPitchAngle', point.gimbalpitchangle,
+                'isRisky', point.isrisky
+            ),
+            'geometry', ST_AsGeoJSON(point.point)::jsonb
+        ) AS feature
+        FROM public.point 
+        WHERE point.id = #{id};
+    </select>
+    <!-- 增 -->
+    <insert id="insertPoint" parameterType="studio.ilocation.porstgreSQLServer.entities.point">
+        INSERT INTO public.point (
+            id, 
+            index, 
+            useglobalheight, 
+            ellipsoidheight, 
+            height, 
+            useglobalspeed, 
+            waypointspeed, 
+            useglobalheadingparam, 
+            useglobalturnparam, 
+            usestraightline, 
+            gimbalpitchangle, 
+            isrisky, 
+            point
+        ) VALUES (
+            #{id}, 
+            #{index}, 
+            #{useGlobalHeight}, 
+            #{ellipsoidHeight}, 
+            #{height}, 
+            #{useGlobalSpeed}, 
+            #{waypointSpeed}, 
+            #{useGlobalHeadingParam}, 
+            #{useGlobalTurnParam}, 
+            #{useStraightLine}, 
+            #{gimbalPitchAngle}, 
+            #{isRisky}, 
+            ST_PointFromText('${point}', 4326)
+        );
+       </insert>
+    <!-- 删 -->
+    <select id="deletePointById"
+            resultType="studio.ilocation.porstgreSQLServer.entities.point">
+        DELETE FROM point WHERE id = #{id};
+    </select>
+    <!-- 全改 -->
+    <update id="updatePoint" parameterType="studio.ilocation.porstgreSQLServer.entities.point">
+        UPDATE point
+                SET point = ST_PointFromText('${point}', 4326), index = #{index}, useGlobalHeight = #{useGlobalHeight}, ellipsoidHeight = #{ellipsoidHeight}, height = #{height}, useGlobalSpeed = #{useGlobalSpeed}, waypointSpeed = #{waypointSpeed}, useGlobalHeadingParam = #{useGlobalHeadingParam}, useGlobalTurnParam = #{useGlobalTurnParam}, useStraightLine = #{useStraightLine}, gimbalPitchAngle = #{gimbalPitchAngle}, isRisky = #{isRisky}
+                WHERE id = #{id};
+    </update>
+    <!-- 只改点 -->
+    <update id="updatePointCoordinate" parameterType="studio.ilocation.porstgreSQLServer.entities.PointUpdateRequest">
+        UPDATE point 
+                SET point = ST_PointFromText('${point}', 4326)
+                WHERE id = #{id};
+    </update>
+    <select id="deletePointByPoint"
+        resultType = "String">
+        DELETE FROM point WHERE point = ST_PointFromText(#{point}, 4326);
+    </select>
+</mapper>

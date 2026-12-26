@@ -1,0 +1,55 @@
+{
+    "type": "FeatureCollection",
+    "features": [
+      {
+        "id": "m3nb-70e7-9d97-5715",
+        "type": "Feature",   
+        "geofence_type": "dfence",    
+        "geometry": {
+          "type": "Polygon",		
+          "coordinates":  [
+            [
+              [
+                25.41512807678825,
+                4.642350757553345 
+              ],
+              [
+                25.41512807678825,
+                4.486362750550683
+              ],
+              [
+                26.134956012525294,
+                4.486362750550683
+              ],
+              [
+                26.134956012525294,
+                4.642350757553345
+              ],
+              [
+                25.41512807678825, 
+                4.642350757553345
+              ]
+            ]
+          ]
+        },
+        "properties": {
+          "radius": 0,  	
+          "enable": true  
+         }
+      },
+      {
+        "id": "1025-70e7-9d97-5715",
+        "type": "Feature",     
+        "geofence_type": "nfz",   
+        "geometry": {
+            "type": "Point", 
+            "coordinates": [25.41512807678825, 4.642350757553345]
+          },
+        "properties": {
+            "subType": "Circle",
+            "radius": 1000,  
+            "enable": true 
+          }
+      }
+    ]
+  }

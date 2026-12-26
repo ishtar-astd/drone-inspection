@@ -1,0 +1,158 @@
+:root {
+  --command-background: #17131c;
+  --command-header: #211a27;
+  --command-panel: #28202e;
+  --command-raised: #352b3c;
+  --command-border: #544458;
+  --command-text: #f6eff8;
+  --command-muted: #c9b9cc;
+  --command-accent: #efbd89;
+  --command-accent-hover: #ffd6ac;
+  --command-accent-soft: #4d3636;
+  --command-accent-ink: #2b1b15;
+  --command-map-finding: #f6a9c5;
+  --command-panel-glass: color-mix(in srgb, var(--command-panel) 92%, transparent);
+  --command-green: #93e5b9;
+  --command-green-soft: #173a36;
+  --command-amber: #ffd791;
+  --command-amber-soft: #423422;
+  --command-danger: #ffadb3;
+  --command-radius: 8px;
+
+  --el-color-primary: var(--command-accent);
+  --el-color-primary-light-3: var(--command-accent-hover);
+  --el-color-primary-light-5: #f4d7bb;
+  --el-color-primary-light-7: #f9e5d0;
+  --el-color-primary-light-8: #fceedf;
+  --el-color-primary-light-9: #fff5ea;
+  --el-color-primary-dark-2: #dba471;
+}
+
+.el-button--primary:not(.is-plain, .is-link, .is-text) {
+  --el-button-text-color: var(--command-accent-ink);
+  --el-button-hover-text-color: var(--command-accent-ink);
+  --el-button-active-text-color: var(--command-accent-ink);
+  --el-button-disabled-text-color: var(--command-accent-ink);
+}
+
+.command-menu-popper {
+  .el-menu--popup {
+    --el-menu-bg-color: var(--command-panel);
+    --el-menu-text-color: var(--command-text);
+    --el-menu-hover-bg-color: var(--command-accent-soft);
+    --el-menu-active-color: var(--command-accent);
+    --el-menu-hover-text-color: var(--command-accent);
+    min-width: 194px;
+    padding: 5px;
+    border: 1px solid var(--command-border);
+    border-radius: var(--command-radius);
+    box-shadow: 0 12px 26px #110c16a0;
+  }
+
+  .el-menu-item {
+    margin: 2px 0;
+    border-radius: 5px;
+
+    &.is-active { background: var(--command-accent-soft); }
+    &:focus-visible { outline: 2px solid var(--command-accent); outline-offset: -2px; }
+  }
+}
+
+.command-view {
+  --el-border-radius-base: 6px;
+  --el-text-color-primary: var(--command-text);
+  --el-text-color-regular: var(--command-text);
+  --el-color-primary-light-9: var(--command-accent-soft);
+  --el-bg-color: var(--command-panel);
+  --el-bg-color-overlay: var(--command-raised);
+  --el-fill-color-blank: var(--command-panel);
+  --el-fill-color-light: var(--command-accent-soft);
+  --el-border-color: var(--command-border);
+  --el-border-color-light: var(--command-border);
+  --el-disabled-text-color: #a99aaf;
+  --el-disabled-bg-color: var(--command-raised);
+  --el-disabled-border-color: var(--command-border);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 1840px;
+  min-height: 100%;
+  padding: clamp(15px, 2.1vw, 32px) clamp(14px, 3vw, 48px);
+  margin: 0 auto;
+  color: var(--command-text);
+  background: var(--command-background);
+  font: 14px/1.5 "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+
+  .el-button + .el-button { margin-left: 0; }
+  .el-button--danger.is-plain {
+    --el-button-text-color: var(--command-danger);
+    --el-button-bg-color: #271f30;
+    --el-button-border-color: #693e53;
+    --el-button-hover-bg-color: #6d394c;
+    --el-button-hover-border-color: #a56276;
+    --el-button-disabled-text-color: var(--command-muted);
+    --el-button-disabled-bg-color: var(--command-raised);
+    --el-button-disabled-border-color: var(--command-border);
+  }
+  .el-button:focus-visible, .command-field:focus-visible, a:focus-visible, button:focus-visible {
+    outline: 2px solid var(--command-accent);
+    outline-offset: 2px;
+  }
+}
+
+.command-page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: end;
+
+  h1 { margin: 0; font-size: clamp(24px, 2.4vw, 34px); font-weight: 700; line-height: 1.2; letter-spacing: -.03em; }
+  p { margin: 6px 0 0; color: var(--command-muted); }
+}
+
+.command-panel { min-width: 0; border: 1px solid var(--command-border); border-radius: var(--command-radius); background: var(--command-panel); }
+.command-panel-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 9px;
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--command-border);
+
+  h2 { font-size: 16px; font-weight: 700; }
+}
+
+.command-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.command-field {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--command-border);
+  border-radius: 6px;
+  color: var(--command-text);
+  background: var(--command-raised);
+  font: inherit;
+  color-scheme: dark;
+
+  &::placeholder { color: var(--command-muted); }
+}
+select.command-field { appearance: auto; }
+
+.command-status {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--command-raised);
+  color: var(--command-muted);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+
+  &[data-status="待核查"] { background: var(--command-amber-soft); color: var(--command-amber); }
+  &[data-status="已核查"] { background: var(--command-green-soft); color: var(--command-green); }
+}
+:root:has(.native-inspection, .video-inspector, .video-report) #__vconsole { display: none !important; }

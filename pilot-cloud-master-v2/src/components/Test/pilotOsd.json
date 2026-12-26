@@ -1,0 +1,25 @@
+{
+    "bid": "00000000-0000-0000-0000-000000000000",
+    "data": {
+        "app_version": "170507",
+        "capacity_percent": 97,
+        "height": 0,
+        "latitude": 28.724235323320556,
+        "longitude": 115.82311915500009,
+        "wireless_link": {
+            "4g_freq_band": 5.8,
+            "4g_gnd_quality": 0,
+            "4g_link_state": 0,
+            "4g_quality": 0,
+            "4g_uav_quality": 0,
+            "dongle_number": 0,
+            "link_workmode": 0,
+            "sdr_freq_band": 1,
+            "sdr_link_state": 1,
+            "sdr_quality": 5
+        }
+    },
+    "tid": "00000000-0000-0000-0000-000000000000",
+    "timestamp": 1734527811142,
+    "gateway": "DEMO_M3T_GATEWAY"
+}

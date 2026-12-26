@@ -1,0 +1,62 @@
+<template>
+	<div>
+	  <el-button @click="handleClick">下载航线文件</el-button>
+	</div>
+  </template>
+  
+  <script setup>
+  import JSZip from 'jszip'
+  import { saveAs } from 'file-saver'
+  import axios from 'axios';
+  import { ref } from 'vue';
+  import { ElMessage,ElButton } from 'element-plus';
+  import useAreaStore from '@/store/editOrOnduty/area';
+  import { convertToArrayOfWaypoints } from '@/utils/routeModel/arrayToPoints'
+  import { ipConfig } from '@/types/ip_sn';
+ 
+  const areaStore = useAreaStore()
+  const waypoints = {
+  waypoints:convertToArrayOfWaypoints(areaStore.area)
+	}
+  const kmlFile = ref('')
+  const wpmlFile = ref('')
+  
+  const GetKML = () => {
+	return axios.get(`http://${ipConfig.ip}:6789/autoKml`, {
+	  headers: {
+		'x-auth-token': (localStorage.getItem('x-auth-token') || '')
+	  },
+	}).then(res => res.data);
+  }
+  
+  const GetWPML = () => {
+	return axios.get(`http://${ipConfig.ip}:6789/autoWpml`, {
+	  headers: {
+		'x-auth-token': (localStorage.getItem('x-auth-token') || '')
+	  },
+	}).then(res => res.data);
+  }
+  
+  const zipFile = (kmlData, wpmlData) => {
+	const zip = new JSZip();
+	const wpmzFolder = zip.folder('wpmz');
+	wpmzFolder.file('template.kml', kmlData);
+	wpmzFolder.file('waylines.wpml', wpmlData);
+	// wpmzFolder.folder('res');
+	zip.generateAsync({ type: 'blob' }).then((content) => {
+	  saveAs(content, 'pilotRoute.kmz');
+	});
+  }
+  
+  const handleClick = async () => {
+	try {
+	  // 使用 Promise.all 等待两个请求都完成
+	  const [kmlData, wpmlData] = await Promise.all([GetKML(), GetWPML()]);
+	  zipFile(kmlData, wpmlData);
+	  ElMessage.success('正在下载航线文件(kmz)');
+	} catch (error) {
+	  console.error('Error fetching data:', error);
+	  ElMessage.error('Failed to fetch data');
+	}
+  }
+  </script>

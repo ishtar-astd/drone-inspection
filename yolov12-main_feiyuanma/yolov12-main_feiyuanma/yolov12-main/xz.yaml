@@ -1,0 +1,9 @@
+path: D:\item\yolov12-main_feiyuanma\new03
+train: train\images
+val: valid\images
+
+nc: 1
+
+# class names
+names:
+  0: building

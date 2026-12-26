@@ -1,0 +1,5 @@
+path: D:/data/pictures/justonep
+train: images/train
+val: images/valid
+nc: 1
+names: ["building"]

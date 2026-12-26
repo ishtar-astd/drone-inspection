@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="studio.ilocation.porstgreSQLServer.dao.threeDimensionsAreaDao">
+    <!-- 实现获取全部边界数组 -->
+    <select id="getThreeDimensionsAreaList" resultType="String">
+        SELECT point_array FROM three_dimensions_pointsofarea
+    </select>
+    <select id="getThreeDimensionsAreaById" resultType="String">
+        SELECT point_array FROM three_dimensions_pointsofarea WHERE id = #{id}
+    </select>
+    <select id="getTdIntersectArray" resultType="String">
+        SELECT jd_array FROM three_dimensions_pointsofarea
+    </select>
+    <select id="getTdIntersectArrayById" resultType="String">
+        SELECT jd_array FROM three_dimensions_pointsofarea WHERE id = #{id}
+    </select>
+    <delete id="deleteTdAreaById"   parameterType="int">
+        DELETE FROM three_dimensions_pointsofarea WHERE id = #{id}
+    </delete>
+    <!-- <insert id="insertTdArea" parameterType="studio.ilocation.porstgreSQLServer.entities.TDArea">
+        INSERT INTO three_dimensions_pointsofarea (point_array, jd_array) VALUES (#{point_array}, #{jd_array})
+    </insert> -->
+    <insert id="insertTdArea" parameterType="studio.ilocation.porstgreSQLServer.entities.TDArea">
+        INSERT INTO three_dimensions_pointsofarea (point_array, jd_array) 
+        VALUES (#{pointArray, typeHandler=studio.ilocation.porstgreSQLServer.entities.FloatArrayConverter}, 
+            #{jdArray, typeHandler=studio.ilocation.porstgreSQLServer.entities.FloatArrayConverter})
+    </insert>
+</mapper>

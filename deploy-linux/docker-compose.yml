@@ -1,0 +1,183 @@
+# ============================================================================
+#  无人机巡检平台 · 基础设施容器编排（部署到 Linux 服务器）
+#  Drone inspection platform - infrastructure-only compose stack
+#
+#  只跑「依赖组件」，不跑业务应用：
+#    MySQL 8.0 / PostGIS / Redis / EMQX(MQTT) / MinIO / (可选) SRS
+#  Java(8004)、Java(6789)、Django(8005)、Vite(8086) 仍在 Windows 开发机原生运行，
+#  只是把连接地址从 localhost 改成 .env 里的 SERVER_IP。
+#
+#  启动：  docker compose up -d
+#  含推流：docker compose --profile stream up -d
+#  查看：  docker compose ps
+#  停止：  docker compose down          （数据保留在 ./data 里）
+#  清库：  docker compose down -v       （同时删除数据卷，危险）
+#
+#  版本可覆盖：改 .env 里的 *_TAG；标签不存在时换成上一代即可（见部署指导书第 8 节）
+#
+#  项目名由 .env 里的 COMPOSE_PROJECT_NAME 决定（默认 drone-inspection）。
+#  这里刻意不写 name:，否则它会覆盖 COMPOSE_PROJECT_NAME，导致项目名变成目录名，
+#  在不同目录下执行 docker compose ps 会"看不到"容器。
+# ============================================================================
+
+services:
+
+  # ---------------------------------------------------------------- MySQL 8.0
+  # 8004 主后端 + 8005 Django 共用（库 cloud_sample）
+  mysql:
+    image: mysql:${MYSQL_TAG:-8.0}
+    container_name: drone-mysql
+    restart: always
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_general_ci
+      # 开发机（Windows）需要远程连入，不能只听 127.0.0.1
+      - --bind-address=0.0.0.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+      - ./mysql-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks: [drone]
+
+  # ------------------------------------------------- PostGIS（6789 区域/航点后端）
+  # 本机实测为 PostgreSQL 18.3 + PostGIS 3.6.2，故默认 18-3.6；
+  # 若该标签不存在，把 POSTGIS_TAG 改成 17-3.5（pg_dump 跨小版本恢复没问题）。
+  postgis:
+    image: postgis/postgis:${POSTGIS_TAG:-18-3.6}
+    container_name: drone-postgis
+    restart: always
+    environment:
+      POSTGRES_USER: ${PG_USER}
+      POSTGRES_PASSWORD: ${PG_PASSWORD}
+      POSTGRES_DB: ${PG_DB}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${PG_PORT:-5432}:5432"
+    volumes:
+      - ./data/postgis:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER} -d ${PG_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    networks: [drone]
+
+  # ------------------------------------------------------------------- Redis
+  # 8004 主后端用（session / token / 设备缓存），无密码，与现网一致
+  redis:
+    image: redis:${REDIS_TAG:-6.2}
+    container_name: drone-redis
+    restart: always
+    command: ["redis-server", "--appendonly", "yes", "--bind", "0.0.0.0", "--protected-mode", "no"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - ./data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [drone]
+
+  # -------------------------------------------------------------------- EMQX
+  # MQTT broker（4.4.0 与 8004 的 mqtt.BASIC/DRC 配置及 admin/public 账号完全对齐）
+  # 1883 MQTT / 8083 WebSocket / 8084 WSS / 18083 Dashboard
+  emqx:
+    image: emqx/emqx:${EMQX_TAG:-4.4.0}
+    container_name: drone-emqx
+    restart: always
+    environment:
+      EMQX_ADMIN_USERNAME: ${EMQX_ADMIN_USERNAME:-admin}
+      EMQX_ADMIN_PASSWORD: ${EMQX_ADMIN_PASSWORD:-public}
+      EMQX_NODE_NAME: ${EMQX_NODE_NAME:-emqx@127.0.0.1}
+    ports:
+      - "${EMQX_MQTT_PORT:-1883}:1883"
+      - "${EMQX_WS_PORT:-8083}:8083"
+      - "${EMQX_WSS_PORT:-8084}:8084"
+      - "${EMQX_DASHBOARD_PORT:-18083}:18083"
+    volumes:
+      - ./data/emqx/data:/opt/emqx/data
+      - ./data/emqx/log:/opt/emqx/log
+    healthcheck:
+      test: ["CMD", "/opt/emqx/bin/emqx", "ctl", "status"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks: [drone]
+
+  # -------------------------------------------------------------------- MinIO
+  # 对象存储（航线文件 / 媒体上传），bucket 名为 cloud，与 application.yml 的 oss.bucket 一致
+  minio:
+    image: minio/minio:${MINIO_TAG:-latest}
+    container_name: drone-minio
+    restart: always
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      # 对外签名 URL 必须用服务器真实 IP，否则 Pilot 端拿到 localhost 地址会拉不到文件
+      MINIO_SERVER_URL: http://${SERVER_IP}:${MINIO_API_PORT:-9000}
+      MINIO_BROWSER_REDIRECT_URL: http://${SERVER_IP}:${MINIO_CONSOLE_PORT:-9001}
+    ports:
+      - "${MINIO_API_PORT:-9000}:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - ./data/minio:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    networks: [drone]
+
+  # ------------------------------------------------- 建桶任务（一次性，建完退出）
+  minio-init:
+    image: minio/mc:${MINIO_MC_TAG:-latest}
+    container_name: drone-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      MINIO_BUCKET: ${MINIO_BUCKET:-cloud}
+    entrypoint: ["/bin/sh", "/init/create-buckets.sh"]
+    volumes:
+      - ./minio-init:/init:ro
+    restart: "no"
+    networks: [drone]
+
+  # -------------------------------------------------- (可选) SRS 流媒体服务器
+  # application.yml 的 livestream.url.rtmp = rtmp://<SERVER_IP>:1935/live/
+  # 默认不启动：docker compose --profile stream up -d
+  srs:
+    image: ossrs/srs:${SRS_TAG:-5}
+    container_name: drone-srs
+    restart: always
+    profiles: ["stream"]
+    ports:
+      - "${RTMP_PORT:-1935}:1935"
+      - "${SRS_HTTP_PORT:-1985}:1985"
+    volumes:
+      - ./srs.conf:/usr/local/srs/conf/srs.conf:ro
+    networks: [drone]
+
+networks:
+  drone:
+    driver: bridge
