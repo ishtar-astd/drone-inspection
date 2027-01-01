@@ -31,7 +31,6 @@ class StreamStatus:
         self.last_frame_time = None # 最后收到有效帧的时间（用于断流检测）
         self.image_path = None
         self.image_li = []
-        self.AI_talk = None
         self.all_dict = {}
         self.latest_detection_id = None #最新(当前)检测ID
         self.plate_li = []
@@ -65,7 +64,6 @@ class StreamStatus:
         self.image_path = None
         self.image_li = []
         # self.latest_detection_id = None
-        self.AI_talk = None
         self.all_dict = {}
 # 全局唯一的状态实例
 stream_status = StreamStatus()

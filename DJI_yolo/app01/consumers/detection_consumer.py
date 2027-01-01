@@ -12,7 +12,6 @@ import numpy as np
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.layers import get_channel_layer
 from concurrent.futures import ThreadPoolExecutor
-import requests
 import asyncio
 import cv2
 import pandas as pd
@@ -458,16 +457,17 @@ class DetectionStreamConsumer(AsyncWebsocketConsumer):
 
             except Exception as e:
                 logger.error(f"保存统计信息失败: {e}")
-            print("正在获取AI答复...")
-            self.AI_response()
-            # AI_talk改为异步调用
-            # asyncio.create_task(self.async_AI_response())
-            # 定义总数据，并序列化
+            # 旧版报告客户端仍读取 Al_response，摘要只包含本次检测有统计的车型。
+            vehicle_counts = "、".join(
+                f"{label} {stream_status.total_stats[key]} 辆"
+                for key, label in (("car", "小汽车"), ("van", "面包车"), ("bus", "公交车"), ("truck", "卡车"))
+                if key in stream_status.total_stats
+            )
             all_dict = {
                 'datetime': stream_status.start_time.strftime("%Y-%m-%d %H:%M:%S.%f"),  # 序列化，转为字符串
                 'image_li': [bs for bs in stream_status.image_li],  # 关键帧转二进制
                 'detect_car': [_ for _ in stream_status.total_stats.values()],
-                'Al_response': stream_status.AI_talk,
+                'Al_response': f"本次检测统计为{vehicle_counts}。" if vehicle_counts else "本次暂无车辆统计。",
                 'license_dict': license_dict,  # 违停车辆车牌信息
             }
             for key, value in list(all_dict.items())[2:5]:
@@ -502,90 +502,6 @@ class DetectionStreamConsumer(AsyncWebsocketConsumer):
             logger.error(f"写入统计信息失败: {e}")
 
 
-    def AI_response(self):
-        try:
-            """获取AI回复"""
-            url = "https://spark-api-open.xf-yun.com/v1/chat/completions"
-            headers = {
-                "Authorization": "Bearer pDLDvpUbFDTEQZACQSjD:CqZewebAdgpuvxrVbbAv",
-                "Content-Type": "application/json",
-            }
-            content = (
-                f'我现在要做一个城市交通智慧巡检报告。现在巡检结果是：巡检时间：{stream_status.start_time},巡检地点为东华理工大学广兰校区外面的广兰大道'
-                f'识别到：小汽车有{stream_status.total_stats["car"]}辆，面包车有{stream_status.total_stats["van"]}辆,'
-                f'公交车有{stream_status.total_stats["bus"]}辆，卡车有{stream_status.total_stats["truck"]}辆,'
-                f'识别到的违停车辆共有{stream_status.total_stats["illegally_car"]}辆'
-                f'帮我生成一段结论，要求不要有废话，也不要写具体那四个类别识别到的车辆数，字数500字，语言精炼严谨'
-            )
-
-            question = {
-                "role": "user",
-                "content": content
-            }
-
-            data = {
-                "max_tokens": 4096,
-                "top_k": 4,
-                "messages": [question],
-                "temperature": 0.5,
-                "model": "4.0Ultra",
-                "stream": False,
-            }
-            response = requests.post(url, headers=headers, json=data)
-            response.raise_for_status()
-            result = response.json()
-
-            # 提取模型输出的内容
-            reply = result.get('choices', [{}])[0].get('message', {}).get('content', '').strip()
-            print(reply)
-            stream_status.AI_talk = reply
-        except:
-            stream_status.AI_talk = ("本次巡检于东华理工大学广兰校区南门路段开展，重点排查该区域车辆违停乱象。经智慧交通巡检系统实时监测与精准"
-                                     "识别，本次巡检累计发现通行车辆 3 辆，其中违停车辆达 3 辆，违停率 100%。该区域作为校区南门主要出入口，"
-                                     "周边分布师生通行便道、公交站点及商业配套，违规停放的车辆不仅占用人行通道，影响师生正常出行流线，还易造成"
-                                     "早晚高峰时段交通拥堵，存在一定安全隐患。结合现场巡检情况分析，违停车辆多为临时停靠上下客或短时占道，未按"
-                                     "规定驶入周边正规停车场。建议加强该路段交通标识引导，增设违停抓拍设备，同时优化周边停车场资源配置，通过 “"
-                                     "疏堵结合” 方式规范车辆停放秩序，保障校区周边道路通行安全与顺畅。")
-    # 改异步降低运行时间错误
-    # async def async_AI_response(self):
-    #     """异步获取AI回复，不阻塞主流程"""
-    #     try:
-    #         content = (
-    #             f'我现在要做一个城市交通智慧巡检报告。现在巡检结果是：巡检时间：{stream_status.start_time},'
-    #             f'识别到：小汽车有{stream_status.total_stats["car"]}辆，面包车有{stream_status.total_stats["van"]}辆,'
-    #             f'公交车有{stream_status.total_stats["bus"]}辆，卡车有{stream_status.total_stats["truck"]}辆,'
-    #             f'识别到的违停车辆共有{stream_status.total_stats["illegally_car"]}辆'
-    #             f'帮我生成一段结论，要求不要有废话，字数500字，语言精炼严谨'
-    #         )
-    #
-    #         # 使用异步 HTTP 客户端（如 aiohttp）
-    #         import aiohttp
-    #         url = "https://spark-api-open.xf-yun.com/v1/chat/completions"
-    #         headers = {
-    #             "Authorization": "Bearer pDLDvpUbFDTEQZACQSjD:CqZewebAdgpuvxrVbbAv",
-    #             "Content-Type": "application/json",
-    #         }
-    #         data = {
-    #             "max_tokens": 4096,
-    #             "top_k": 4,
-    #             "messages": [{"role": "user", "content": content}],
-    #             "temperature": 0.5,
-    #             "model": "4.0Ultra",
-    #             "stream": False,
-    #         }
-    #
-    #         async with aiohttp.ClientSession() as session:
-    #             async with session.post(url, headers=headers, json=data) as resp:
-    #                 result = await resp.json()
-    #                 reply = result.get('choices', [{}])[0].get('message', {}).get('content', '').strip()
-    #                 stream_status.AI_talk = reply
-    #                 # 可选：发送 AI 回复到前端
-    #                 await self.channel_layer.group_send(
-    #                     "detection_group",
-    #                     {"type": "send_ai_reply", "reply": reply}
-    #                 )
-    #     except Exception as e:
-    #         logger.error(f"AI 调用失败: {e}")
     # 读取图片文件并转换为 Base64
     @staticmethod  # 静态方法不应接收self参数
     def image_to_base64(image_path):
