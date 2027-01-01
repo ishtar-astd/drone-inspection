@@ -75,20 +75,15 @@ MIDDLEWARE = [
 
 # 配置跨域
 MIDDLEWARE.insert(0, 'corsheaders.middleware.CorsMiddleware')
+MIDDLEWARE.insert(1, 'app01.middleware.RejectCrossSiteMiddleware')
 CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOW_ALL_ORIGINS = True
-CSRF_TRUSTED_ORIGINS = [
-    'http://127.0.0.1:8086',  # 前端运行的地址
-    'http://192.168.247.24:8086',  # 前端运行的地址
-    'http://172.20.10.12:8086',  # 前端运行的地址
-    'http://192.168.76.24:8086',  # 前端运行的地址
-    'http://127.0.0.1:8086',  # 前端运行的地址
-    'http://192.168.59.24:8086',  # 前端运行的地址
-    'http://192.168.161.24:8086',  # 前端运行的地址
-    'http://172.22.61.50:8086 ',  # 前端运行的地址
-    'http://172.22.230.91:8086'
-    'http://172.22.133.133:8086/'
+# 允许访问的前端地址，逗号分隔。用局域网 IP 打开前端时，在 settings.local.json 或环境变量里补上
+CORS_ALLOWED_ORIGINS = [
+    origin.strip().rstrip('/') for origin in
+    setting("DJANGO_CORS_ORIGINS", "http://127.0.0.1:8086,http://localhost:8086").split(",")
+    if origin.strip()
 ]
+CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 
 ROOT_URLCONF = "DJI_yolo.urls"
 

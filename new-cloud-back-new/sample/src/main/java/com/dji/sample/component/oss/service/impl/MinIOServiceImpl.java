@@ -96,17 +96,20 @@ public class MinIOServiceImpl implements IOssService {
     public void putObject(String bucket, String objectKey, InputStream input) {
         try {
             client.statObject(StatObjectArgs.builder().bucket(bucket).object(objectKey).build());
-            throw new RuntimeException("The filename already exists.");
-        } catch (MinioException | InvalidKeyException | IOException | NoSuchAlgorithmException e) {
-            log.info("The file does not exist, start uploading.");
-            try {
-                ObjectWriteResponse response = client.putObject(
-                        PutObjectArgs.builder().bucket(bucket).object(objectKey).stream(input, input.available(), 0).build());
-                log.info("Upload FlighttaskCreateFile: {}", response.etag());
-            } catch (MinioException | IOException | InvalidKeyException | NoSuchAlgorithmException ex) {
-                log.error("Failed to upload FlighttaskCreateFile {}.", objectKey);
-                ex.printStackTrace();
+            throw new IllegalStateException("The filename already exists.");
+        } catch (ErrorResponseException e) {
+            if (e.response().code() != 404) {
+                throw new IllegalStateException("Failed to check object storage.", e);
             }
+        } catch (MinioException | InvalidKeyException | IOException | NoSuchAlgorithmException e) {
+            throw new IllegalStateException("Failed to check object storage.", e);
+        }
+
+        try {
+            client.putObject(PutObjectArgs.builder().bucket(bucket).object(objectKey)
+                    .stream(input, -1, 10 * 1024 * 1024).build());
+        } catch (MinioException | IOException | InvalidKeyException | NoSuchAlgorithmException e) {
+            throw new IllegalStateException("Failed to upload file to object storage.", e);
         }
     }
 

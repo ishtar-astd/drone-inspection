@@ -196,13 +196,14 @@
   const totalFiles = ref(0);
   
   // API 配置
-  const API_URL = 'http://localhost:8004/api4';
+  const API_URL = '/api/api4';
+  const mediaPath = (...parts) => parts.map(encodeURIComponent).join('/') + '/';
   
   // 获取日期列表
   const fetchDateFolders = async () => {
     isLoading.value = true;
     try {
-      const res = await axios.get(`${API_URL}/date-folders`, {
+      const res = await axios.get(`${API_URL}/date-folders/`, {
         params: { page: currentDatePage.value, page_size: datePageSize.value }
       });
       console.log('响应数据:', res.data);
@@ -226,7 +227,7 @@
   const fetchTimeFolders = async (date) => {
     isLoading.value = true;
     try {
-      const res = await axios.get(`${API_URL}/time-folders/${date}`, {
+      const res = await axios.get(`${API_URL}/time-folders/${mediaPath(date)}`, {
         params: { page: currentTimePage.value, page_size: timePageSize.value }
       });
       timeFolders.value = res.data.data.map(item => ({
@@ -249,9 +250,9 @@
     isLoading.value = true;
     try {
       const [originalRes, recognizedRes, imageRes] = await Promise.all([
-        axios.get(`${API_URL}/files/${date}/${timeRange}/原视频/count`),
-        axios.get(`${API_URL}/files/${date}/${timeRange}/识别视频/count`),
-        axios.get(`${API_URL}/files/${date}/${timeRange}/关键帧图片/count`)
+        axios.get(`${API_URL}/files/${mediaPath(date, timeRange, '原视频', 'count')}`),
+        axios.get(`${API_URL}/files/${mediaPath(date, timeRange, '识别视频', 'count')}`),
+        axios.get(`${API_URL}/files/${mediaPath(date, timeRange, '关键帧图片', 'count')}`)
       ]);
       categories.value = [
         { name: '原视频', count: originalRes.data.count },
@@ -270,7 +271,7 @@
   const fetchFiles = async (date, timeRange, category) => {
     isLoading.value = true;
     try {
-      const res = await axios.get(`${API_URL}/files/${date}/${timeRange}/${category}`, {
+      const res = await axios.get(`${API_URL}/files/${mediaPath(date, timeRange, category)}`, {
         params: { page: currentFilePage.value, page_size: filePageSize.value }
       });
       files.value = res.data.data;
@@ -314,51 +315,27 @@
   
   // 文件操作
   const deleteFile = async (file) => {
-    await ElMessageBox.confirm('确定删除此文件？', '警告', { type: 'warning' });
+    const confirmed = await ElMessageBox.confirm('确定删除此文件？', '警告', { type: 'warning' })
+      .then(() => true, () => false);
+    if (!confirmed) return;
+    const date = currentDate.value;
+    const slot = currentTimeRange.value;
+    const category = currentCategory.value;
     try {
-      const encodedCategory = encodeURIComponent(currentCategory.value);
-      await axios.delete(
-        // 添加斜杠结尾
-        `${API_URL}/delete-file/${currentDate.value}/${currentTimeRange.value}/${encodedCategory}/${file.name}/`
-      );
+      await axios.delete(API_URL + '/delete-file/' + mediaPath(date, slot, category, file.name));
       ElMessage.success('删除成功');
-      fetchFiles(currentDate.value, currentTimeRange.value, currentCategory.value);
+      if (files.value.length === 1 && currentFilePage.value > 1) currentFilePage.value--;
+      await Promise.all([fetchFiles(date, slot, category), fetchCategories(date, slot), fetchTimeFolders(date)]);
     } catch (err) {
-      const errorMsg = err.response?.data?.error || '删除失败，请联系管理员';
-      ElMessage.error(`删除失败：${errorMsg}`);
-      console.error('后端错误详情:', err.response?.data);
+      ElMessage.error(err.response?.data?.error || '删除失败，请重试');
     }
   };
-  
-  // 新窗口打开文件
+
   const openFileInNewWindow = (file) => {
-    if (!file.url) {
-      ElMessage.error('文件地址无效');
-      return;
-    }
-    window.open(file.url, '_blank');
+    const path = mediaPath(currentDate.value, currentTimeRange.value, currentCategory.value, file.name);
+    window.open(API_URL + '/preview/' + path, '_blank', 'noopener');
   };
-//   const openFileInNewWindow = (file) => {
-//   if (!file.url) {
-//     ElMessage.error('文件地址无效');
-//     return;
-//   }
 
-//   let playUrl = file.url;
-
-//   if (file.name.toLowerCase().endsWith('.mp4')) {
-//     try {
-//       const url = new URL(file.url);
-//       const newPath = url.pathname.replace('/media/', '/stream/');
-//       playUrl = `http://localhost:8004${newPath}`;
-//     } catch (e) {
-//       console.error('URL 处理失败:', e);
-//     }
-//   }
-
-//   window.open(playUrl, '_blank');
-// };
-  
   // 分页事件
   const handleDateSizeChange = (size) => {
     datePageSize.value = size;

@@ -182,14 +182,15 @@ public class WaylineFileServiceImpl implements IWaylineFileService {
             throw new RuntimeException("The file format is incorrect.");
         }
 
-        try {
-            WaylineFileDTO waylineFile = waylineFileOpt.get();
-            waylineFile.setUsername(creator);
-
-            ossService.putObject(OssConfiguration.bucket, waylineFile.getObjectKey(), file.getInputStream());
-            this.saveWaylineFile(workspaceId, waylineFile);
+        WaylineFileDTO waylineFile = waylineFileOpt.get();
+        waylineFile.setUsername(creator);
+        try (InputStream content = file.getInputStream()) {
+            ossService.putObject(OssConfiguration.bucket, waylineFile.getObjectKey(), content);
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new IllegalStateException("Failed to read the wayline file.", e);
+        }
+        if (this.saveWaylineFile(workspaceId, waylineFile) <= 0) {
+            throw new IllegalStateException("Failed to save the wayline metadata.");
         }
     }
 
@@ -207,7 +208,7 @@ public class WaylineFileServiceImpl implements IWaylineFileService {
                     nextEntry = unzipFile.getNextEntry();
                     continue;
                 }
-                SAXReader reader = new SAXReader();
+                SAXReader reader = SAXReader.createDefault();
                 Document document = reader.read(unzipFile);
                 if (!StandardCharsets.UTF_8.name().equals(document.getXMLEncoding())) {
                     throw new RuntimeException("The file encoding format is incorrect.");

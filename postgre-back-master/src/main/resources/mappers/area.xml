@@ -79,7 +79,7 @@
             #{margin}, 
             #{ellipsoidheight}, 
             #{height}, 
-            ST_GeomFromText('POLYGON((${polygon}))', 4326),
+            ST_GeomFromText('POLYGON((' || #{polygon} || '))', 4326),
             #{overlap}
         );
     </insert>
@@ -93,13 +93,13 @@
             margin = #{margin},
             ellipsoidheight = #{ellipsoidheight},
             height = #{height},
-            polygon = ST_GeomFromText('POLYGON((${polygon}))', 4326),
+            polygon = ST_GeomFromText('POLYGON((' || #{polygon} || '))', 4326),
             overlap = #{overlap}
         WHERE id = #{id}
     </update>
     <update id="updateAreaCoordinate" parameterType="studio.ilocation.porstgreSQLServer.entities.areaPointsUpdate">
         UPDATE obliquephotography
-        SET polygon =  ST_GeomFromText('POLYGON((${polygon}))', 4326)
+        SET polygon =  ST_GeomFromText('POLYGON((' || #{polygon} || '))', 4326)
         WHERE id = #{id}
     </update>
 </mapper>

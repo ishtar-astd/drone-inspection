@@ -3,12 +3,12 @@ import re
 import time
 from datetime import datetime
 from pathlib import Path
-import urllib.parse
 from django.middleware.csrf import get_token
 import os
 import subprocess
 import threading
-from django.http import JsonResponse
+from django.http import FileResponse, JsonResponse
+from django.urls import reverse
 from django.conf import settings
 import asyncio
 import json
@@ -17,6 +17,7 @@ from django.views.decorators.http import require_http_methods
 
 from .consumers.detection_consumer import DetectionStreamConsumer
 from .models import DetectionImage
+from .utils.media_path import resolve_media_path
 from .utils.utils import create_date_folder, create_time_folder
 from .stream_status import stream_status
 
@@ -189,6 +190,8 @@ def get_date_folders(request):
     page = int(request.GET.get('page', 1))
     page_size = int(request.GET.get('page_size', 10))
 
+    if not MEDIA_ROOT_PATH.is_dir():
+        return JsonResponse({'data': [], 'total': 0})
     date_folders = []
     for name in os.listdir(MEDIA_ROOT_PATH):
         folder_path = MEDIA_ROOT_PATH / name
@@ -204,7 +207,10 @@ def get_date_folders(request):
     })
 
 def get_time_folders(request, date):
-    date_path = MEDIA_ROOT_PATH / date
+    try:
+        date_path = resolve_media_path(MEDIA_ROOT_PATH, date)
+    except ValueError:
+        return JsonResponse({'error': '非法路径'}, status=400)
     if not date_path.is_dir():
         return JsonResponse({'error': '日期文件夹不存在'}, status=404)
 
@@ -235,7 +241,10 @@ def get_time_folders(request, date):
     })
 
 def get_file_count(request, date, time_range, category):
-    category_path = MEDIA_ROOT_PATH / date / time_range / category
+    try:
+        category_path = resolve_media_path(MEDIA_ROOT_PATH, date, time_range, category)
+    except ValueError:
+        return JsonResponse({'error': '非法路径'}, status=400)
     if not category_path.is_dir():
         return JsonResponse({'count': 0})
 
@@ -244,8 +253,7 @@ def get_file_count(request, date, time_range, category):
 
 def get_files(request, date, time_range, category):
     try:
-        decoded_time_range = urllib.parse.unquote(time_range)
-        category_path = MEDIA_ROOT_PATH / date / decoded_time_range / category
+        category_path = resolve_media_path(MEDIA_ROOT_PATH, date, time_range, category)
 
         if not category_path.is_dir():
             return JsonResponse({'error': '文件类别不存在'}, status=404)
@@ -254,14 +262,11 @@ def get_files(request, date, time_range, category):
         page_size = int(request.GET.get('page_size', 10))
         files = []
 
-        for filename in os.listdir(category_path):
+        for filename in sorted(os.listdir(category_path)):
             file_path = category_path / filename
             if file_path.is_file():
-                encoded_time_range = urllib.parse.quote(decoded_time_range)
-                files.append({
-                    'name': filename,
-                    'url': f'http://{request.get_host()}/media/{date}/{encoded_time_range}/{category}/{filename}'
-                })
+                link = reverse('preview-file', args=[date, time_range, category, filename])
+                files.append({'name': filename, 'url': request.build_absolute_uri(link)})
 
         start = (page - 1) * page_size
         end = start + page_size
@@ -270,6 +275,8 @@ def get_files(request, date, time_range, category):
             'total': len(files),
             'status': 'success'
         })
+    except ValueError:
+        return JsonResponse({'error': '非法路径或分页参数'}, status=400)
     except Exception as e:
         print(f"文件列表错误: {str(e)}")
         return JsonResponse({
@@ -277,15 +284,41 @@ def get_files(request, date, time_range, category):
             'detail': str(e)
         }, status=500)
 
+# 默认关闭 DEBUG，媒体预览不能依赖 Django 的开发静态文件路由。
+@require_http_methods(["GET", "HEAD"])
+def preview_file(request, date, time_range, category, filename):
+    try:
+        path = resolve_media_path(MEDIA_ROOT_PATH, date, time_range, category, filename)
+        if not path.is_file():
+            return JsonResponse({'error': '文件不存在'}, status=404)
+        media_types = {
+            '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
+            '.webp': 'image/webp', '.mp4': 'video/mp4', '.mov': 'video/quicktime',
+            '.webm': 'video/webm', '.avi': 'video/x-msvideo',
+        }
+        content_type = media_types.get(path.suffix.lower())
+        if not content_type:
+            return JsonResponse({'error': '不支持预览此类文件'}, status=415)
+        response = FileResponse(path.open('rb'), content_type=content_type)
+        response['Cache-Control'] = 'private, no-store'
+        return response
+    except ValueError:
+        return JsonResponse({'error': '非法路径'}, status=400)
+    except OSError:
+        return JsonResponse({'error': '文件不可用'}, status=404)
+
+
+@require_http_methods(["DELETE"])
 def delete_file(request, date, time_range, category, filename):
     try:
-        decoded_time_range = urllib.parse.unquote(time_range)
-        file_path = MEDIA_ROOT_PATH / date / decoded_time_range / category / filename
-        if not file_path.exists():
+        file_path = resolve_media_path(MEDIA_ROOT_PATH, date, time_range, category, filename)
+        if not file_path.is_file():
             return JsonResponse({'error': '文件不存在'}, status=404)
 
         os.remove(file_path)
         return JsonResponse({'status': 'success'})
+    except ValueError:
+        return JsonResponse({'error': '非法路径'}, status=400)
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
 

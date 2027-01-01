@@ -18,6 +18,8 @@ param([switch]$Stop)
 
 $root   = $PSScriptRoot
 $python = 'E:\anaconda3\python.exe'
+# Detection service has no login. Set DJANGO_BIND only on a trusted network.
+$djangoBind = if ($env:DJANGO_BIND) { $env:DJANGO_BIND } else { '127.0.0.1' }
 $ports  = @(8004, 6789, 8005, 8086)
 
 function Test-Port([int]$Port) {
@@ -106,7 +108,7 @@ foreach ($port in $ports) {
 $apps = @(
     [pscustomobject]@{ Title = 'be-8004-dji-cloud-api'; Dir = (Join-Path $root 'new-cloud-back-new'); Cmd = '.\mvnw.cmd -pl sample org.springframework.boot:spring-boot-maven-plugin:2.7.12:run' },
     [pscustomobject]@{ Title = 'be-6789-postgres';      Dir = (Join-Path $root 'postgre-back-master'); Cmd = '.\mvnw.cmd spring-boot:run' },
-    [pscustomobject]@{ Title = 'be-8005-django-yolo';   Dir = (Join-Path $root 'DJI_yolo');            Cmd = ('"{0}" manage.py runserver 0.0.0.0:8005' -f $python) },
+    [pscustomobject]@{ Title = 'be-8005-django-yolo';   Dir = (Join-Path $root 'DJI_yolo');            Cmd = ('"{0}" manage.py runserver {1}:8005' -f $python, $djangoBind) },
     [pscustomobject]@{ Title = 'fe-8086-pilot-cloud-v2'; Dir = (Join-Path $root 'pilot-cloud-master-v2'); Cmd = 'npm.cmd run dev'; NeedsLogin = $true }
 )
 

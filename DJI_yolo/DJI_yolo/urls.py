@@ -33,6 +33,8 @@ urlpatterns = [
     path('api4/time-folders/<str:date>/', views.get_time_folders, name='time-folders'),
     path('api4/files/<str:date>/<str:time_range>/<str:category>/count/', views.get_file_count, name='file-count'),
     path('api4/files/<str:date>/<str:time_range>/<str:category>/', views.get_files, name='files'),
+    path('api4/preview/<str:date>/<str:time_range>/<str:category>/<str:filename>/', views.preview_file,
+         name='preview-file'),
     path('api4/delete-file/<str:date>/<str:time_range>/<str:category>/<str:filename>/', views.delete_file,
          name='delete-file'),
     path('delete-file/<str:date>/<str:time_range>/<str:category>/<str:filename>', views.delete_file,
