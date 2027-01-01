@@ -21,6 +21,7 @@ from .report_consumer import ReportConsumer
 from app01.services.models_loader import warmup_models
 from app01.utils.utils import rename_time_folder, create_date_folder, create_time_folder, random_string  # 导入重命名函数
 from app01.stream_status import stream_status, status_lock  # 从新模块导入
+from DJI_yolo.local_config import setting
 from app01.services.detection_engine import DetectionEngine, logger
 from app01.utils.conf_calculate import get_most_likely_plate
 from app01.consumers.utils import detection_consumer as detection_utils
@@ -503,11 +504,14 @@ class DetectionStreamConsumer(AsyncWebsocketConsumer):
 
 
     def AI_response(self):
+        """获取AI回复"""
         try:
-            """获取AI回复"""
+            api_password = setting("SPARK_API_PASSWORD", "")
+            if not api_password:
+                raise RuntimeError("未配置 SPARK_API_PASSWORD")
             url = "https://spark-api-open.xf-yun.com/v1/chat/completions"
             headers = {
-                "Authorization": "Bearer pDLDvpUbFDTEQZACQSjD:CqZewebAdgpuvxrVbbAv",
+                "Authorization": f"Bearer {api_password}",
                 "Content-Type": "application/json",
             }
             content = (
@@ -531,61 +535,21 @@ class DetectionStreamConsumer(AsyncWebsocketConsumer):
                 "model": "4.0Ultra",
                 "stream": False,
             }
-            response = requests.post(url, headers=headers, json=data)
+            response = requests.post(url, headers=headers, json=data, timeout=60)
             response.raise_for_status()
             result = response.json()
 
             # 提取模型输出的内容
             reply = result.get('choices', [{}])[0].get('message', {}).get('content', '').strip()
             print(reply)
+            if not reply:
+                raise ValueError("AI 返回内容为空")
             stream_status.AI_talk = reply
-        except:
-            stream_status.AI_talk = ("本次巡检于东华理工大学广兰校区南门路段开展，重点排查该区域车辆违停乱象。经智慧交通巡检系统实时监测与精准"
-                                     "识别，本次巡检累计发现通行车辆 3 辆，其中违停车辆达 3 辆，违停率 100%。该区域作为校区南门主要出入口，"
-                                     "周边分布师生通行便道、公交站点及商业配套，违规停放的车辆不仅占用人行通道，影响师生正常出行流线，还易造成"
-                                     "早晚高峰时段交通拥堵，存在一定安全隐患。结合现场巡检情况分析，违停车辆多为临时停靠上下客或短时占道，未按"
-                                     "规定驶入周边正规停车场。建议加强该路段交通标识引导，增设违停抓拍设备，同时优化周边停车场资源配置，通过 “"
-                                     "疏堵结合” 方式规范车辆停放秩序，保障校区周边道路通行安全与顺畅。")
-    # 改异步降低运行时间错误
-    # async def async_AI_response(self):
-    #     """异步获取AI回复，不阻塞主流程"""
-    #     try:
-    #         content = (
-    #             f'我现在要做一个城市交通智慧巡检报告。现在巡检结果是：巡检时间：{stream_status.start_time},'
-    #             f'识别到：小汽车有{stream_status.total_stats["car"]}辆，面包车有{stream_status.total_stats["van"]}辆,'
-    #             f'公交车有{stream_status.total_stats["bus"]}辆，卡车有{stream_status.total_stats["truck"]}辆,'
-    #             f'识别到的违停车辆共有{stream_status.total_stats["illegally_car"]}辆'
-    #             f'帮我生成一段结论，要求不要有废话，字数500字，语言精炼严谨'
-    #         )
-    #
-    #         # 使用异步 HTTP 客户端（如 aiohttp）
-    #         import aiohttp
-    #         url = "https://spark-api-open.xf-yun.com/v1/chat/completions"
-    #         headers = {
-    #             "Authorization": "Bearer pDLDvpUbFDTEQZACQSjD:CqZewebAdgpuvxrVbbAv",
-    #             "Content-Type": "application/json",
-    #         }
-    #         data = {
-    #             "max_tokens": 4096,
-    #             "top_k": 4,
-    #             "messages": [{"role": "user", "content": content}],
-    #             "temperature": 0.5,
-    #             "model": "4.0Ultra",
-    #             "stream": False,
-    #         }
-    #
-    #         async with aiohttp.ClientSession() as session:
-    #             async with session.post(url, headers=headers, json=data) as resp:
-    #                 result = await resp.json()
-    #                 reply = result.get('choices', [{}])[0].get('message', {}).get('content', '').strip()
-    #                 stream_status.AI_talk = reply
-    #                 # 可选：发送 AI 回复到前端
-    #                 await self.channel_layer.group_send(
-    #                     "detection_group",
-    #                     {"type": "send_ai_reply", "reply": reply}
-    #                 )
-    #     except Exception as e:
-    #         logger.error(f"AI 调用失败: {e}")
+        except Exception as e:
+            # 不能用写死的数字冒充巡检结论
+            logger.error(f"AI 结论生成失败: {e}")
+            stream_status.AI_talk = "AI 结论生成失败，请根据本次检测数据人工填写。"
+
     # 读取图片文件并转换为 Base64
     @staticmethod  # 静态方法不应接收self参数
     def image_to_base64(image_path):

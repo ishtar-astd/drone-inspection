@@ -17,6 +17,7 @@ from django.views.decorators.http import require_http_methods
 
 from .consumers.detection_consumer import DetectionStreamConsumer
 from .models import DetectionImage
+from .utils.media_path import resolve_media_path
 from .utils.utils import create_date_folder, create_time_folder
 from .stream_status import stream_status
 
@@ -204,7 +205,10 @@ def get_date_folders(request):
     })
 
 def get_time_folders(request, date):
-    date_path = MEDIA_ROOT_PATH / date
+    try:
+        date_path = resolve_media_path(MEDIA_ROOT_PATH, date)
+    except ValueError:
+        return JsonResponse({'error': '非法路径'}, status=400)
     if not date_path.is_dir():
         return JsonResponse({'error': '日期文件夹不存在'}, status=404)
 
@@ -235,7 +239,10 @@ def get_time_folders(request, date):
     })
 
 def get_file_count(request, date, time_range, category):
-    category_path = MEDIA_ROOT_PATH / date / time_range / category
+    try:
+        category_path = resolve_media_path(MEDIA_ROOT_PATH, date, time_range, category)
+    except ValueError:
+        return JsonResponse({'error': '非法路径'}, status=400)
     if not category_path.is_dir():
         return JsonResponse({'count': 0})
 
@@ -245,7 +252,7 @@ def get_file_count(request, date, time_range, category):
 def get_files(request, date, time_range, category):
     try:
         decoded_time_range = urllib.parse.unquote(time_range)
-        category_path = MEDIA_ROOT_PATH / date / decoded_time_range / category
+        category_path = resolve_media_path(MEDIA_ROOT_PATH, date, decoded_time_range, category)
 
         if not category_path.is_dir():
             return JsonResponse({'error': '文件类别不存在'}, status=404)
@@ -270,6 +277,8 @@ def get_files(request, date, time_range, category):
             'total': len(files),
             'status': 'success'
         })
+    except ValueError:
+        return JsonResponse({'error': '非法路径或分页参数'}, status=400)
     except Exception as e:
         print(f"文件列表错误: {str(e)}")
         return JsonResponse({
@@ -277,15 +286,18 @@ def get_files(request, date, time_range, category):
             'detail': str(e)
         }, status=500)
 
+@require_http_methods(["DELETE"])
 def delete_file(request, date, time_range, category, filename):
     try:
         decoded_time_range = urllib.parse.unquote(time_range)
-        file_path = MEDIA_ROOT_PATH / date / decoded_time_range / category / filename
-        if not file_path.exists():
+        file_path = resolve_media_path(MEDIA_ROOT_PATH, date, decoded_time_range, category, filename)
+        if not file_path.is_file():
             return JsonResponse({'error': '文件不存在'}, status=404)
 
         os.remove(file_path)
         return JsonResponse({'status': 'success'})
+    except ValueError:
+        return JsonResponse({'error': '非法路径'}, status=400)
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
 

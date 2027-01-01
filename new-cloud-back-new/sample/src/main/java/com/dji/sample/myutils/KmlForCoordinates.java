@@ -11,7 +11,7 @@ import java.util.*;
 //提取KML航线里的坐标值
 public class KmlForCoordinates {
     public static Collection<? extends String> parseXmlWithDom4j(InputStream input) throws Exception {
-        SAXReader reader = new SAXReader();
+        SAXReader reader = SAXReader.createDefault();
         Document document = null;
         try {
             document = reader.read(input);

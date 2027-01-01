@@ -47,7 +47,7 @@ npm run dev
 1. 准备 MySQL、PostgreSQL/PostGIS、Redis、MQTT 和对象存储。可参考 [Linux 部署说明](deploy-linux/README.md)。部署前填写所有密码，使用独立低权限账户。
 2. 将 [MySQL 模板](new-cloud-back-new/sql/cloud_sample.example.sql) 复制为同目录下的 `cloud_sample.sql`。替换所有 `REPLACE_` 字段后再导入新库。Web 登录名用 5–10 位，密码用 7–15 位，MQTT 账户需与代理配置一致。GIS 数据库参考 [schema.sql](postgre-back-master/sql/schema.sql)。不要向已有业务库直接导入初始化脚本。
 3. 在 Java 配置中填写数据库连接、消息代理、存储和 DJI 参数。为 `jwt.secret` 单独生成强随机值，至少 32 个字符。可在本机运行 `python -c "import secrets; print(secrets.token_hex(32))"`，每个用途独立生成一次。
-4. Django 的环境变量优先于本地 JSON。填写独立的 `DJANGO_SECRET_KEY`、数据库用户、密码、主机和允许访问的主机名。依赖可参考 [Conda 环境清单](environment.yml)，其中包含 Windows 平台包。按业务需要补齐模型和 `DJI_yolo/app01/datas/danger_areas.json`，或用 `DANGER_AREAS_FILE` 指定区域文件。
+4. Django 的环境变量优先于本地 JSON。填写独立的 `DJANGO_SECRET_KEY`、数据库用户、密码、主机和允许访问的主机名。依赖可参考 [Conda 环境清单](environment.yml)，其中包含 Windows 平台包。按业务需要补齐模型和 `DJI_yolo/app01/datas/danger_areas.json`，或用 `DANGER_AREAS_FILE` 指定区域文件。AI 结论需要自己的讯飞星火密钥，填在 `SPARK_API_PASSWORD`。检测服务没有登录校验，默认只监听本机。确需在可信局域网使用时，设置环境变量 `DJANGO_BIND`，并在 `DJANGO_CORS_ORIGINS` 和 `DJANGO_ALLOWED_HOSTS` 中加入实际地址。
 5. 核对启动脚本里的 Python 路径。Windows 运行 `start-all.cmd`，macOS/Linux 先执行 `chmod +x new-cloud-back-new/mvnw postgre-back-master/mvnw`，再执行 `bash start-all.sh`。使用自己初始化的账号登录。
 
 ## 凭据和发布范围

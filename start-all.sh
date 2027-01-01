@@ -88,7 +88,7 @@ done
 echo "=== launching ==="
 start_one "8004-dji-cloud-api" "$ROOT/new-cloud-back-new"   "./mvnw -pl sample org.springframework.boot:spring-boot-maven-plugin:2.7.12:run"
 start_one "6789-postgres"      "$ROOT/postgre-back-master"  "./mvnw spring-boot:run"
-start_one "8005-django-yolo"   "$ROOT/DJI_yolo"             "$PYTHON manage.py runserver 0.0.0.0:8005"
+start_one "8005-django-yolo"   "$ROOT/DJI_yolo"             "$PYTHON manage.py runserver ${DJANGO_BIND:-127.0.0.1}:8005"
 start_one "8086-frontend"      "$ROOT/pilot-cloud-master-v2" "npm run dev"
 
 echo "=== waiting for ports (8004 needs 1-2 min on the first build) ==="

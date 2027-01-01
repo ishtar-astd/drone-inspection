@@ -86,7 +86,7 @@
             #{useStraightLine}, 
             #{gimbalPitchAngle}, 
             #{isRisky}, 
-            ST_PointFromText('${point}', 4326)
+            ST_PointFromText(#{point}, 4326)
         );
        </insert>
     <!-- 删 -->
@@ -97,13 +97,13 @@
     <!-- 全改 -->
     <update id="updatePoint" parameterType="studio.ilocation.porstgreSQLServer.entities.point">
         UPDATE point
-                SET point = ST_PointFromText('${point}', 4326), index = #{index}, useGlobalHeight = #{useGlobalHeight}, ellipsoidHeight = #{ellipsoidHeight}, height = #{height}, useGlobalSpeed = #{useGlobalSpeed}, waypointSpeed = #{waypointSpeed}, useGlobalHeadingParam = #{useGlobalHeadingParam}, useGlobalTurnParam = #{useGlobalTurnParam}, useStraightLine = #{useStraightLine}, gimbalPitchAngle = #{gimbalPitchAngle}, isRisky = #{isRisky}
+                SET point = ST_PointFromText(#{point}, 4326), index = #{index}, useGlobalHeight = #{useGlobalHeight}, ellipsoidHeight = #{ellipsoidHeight}, height = #{height}, useGlobalSpeed = #{useGlobalSpeed}, waypointSpeed = #{waypointSpeed}, useGlobalHeadingParam = #{useGlobalHeadingParam}, useGlobalTurnParam = #{useGlobalTurnParam}, useStraightLine = #{useStraightLine}, gimbalPitchAngle = #{gimbalPitchAngle}, isRisky = #{isRisky}
                 WHERE id = #{id};
     </update>
     <!-- 只改点 -->
     <update id="updatePointCoordinate" parameterType="studio.ilocation.porstgreSQLServer.entities.PointUpdateRequest">
         UPDATE point 
-                SET point = ST_PointFromText('${point}', 4326)
+                SET point = ST_PointFromText(#{point}, 4326)
                 WHERE id = #{id};
     </update>
     <select id="deletePointByPoint"

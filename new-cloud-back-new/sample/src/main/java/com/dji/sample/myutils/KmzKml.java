@@ -32,7 +32,7 @@ public class KmzKml {
             if (zipEntryName.equals("wpmz/template.kml")) {
  
                 inputStream = zipFile.getInputStream(entry);
-                SAXReader reader = new SAXReader();
+                SAXReader reader = SAXReader.createDefault();
                 doc = (Document) reader.read(inputStream);
  
                 inputStream.close();

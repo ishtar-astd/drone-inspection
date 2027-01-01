@@ -207,7 +207,7 @@ public class WaylineFileServiceImpl implements IWaylineFileService {
                     nextEntry = unzipFile.getNextEntry();
                     continue;
                 }
-                SAXReader reader = new SAXReader();
+                SAXReader reader = SAXReader.createDefault();
                 Document document = reader.read(unzipFile);
                 if (!StandardCharsets.UTF_8.name().equals(document.getXMLEncoding())) {
                     throw new RuntimeException("The file encoding format is incorrect.");
