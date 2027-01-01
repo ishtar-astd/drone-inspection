@@ -1,0 +1,87 @@
+.map,.viewer { min-width:0; min-height:0; position:relative; overflow:hidden; isolation:isolate; flex:1; background:var(--command-background) }
+.surface { position:absolute; inset:0; overflow:hidden; touch-action:none; user-select:none; cursor:grab }
+.surface:active { cursor:grabbing }
+.terrain,.overlay,.surface::after { position:absolute; left:0; top:0; pointer-events:none }
+.terrain { max-width:none; filter:brightness(.9) saturate(.86) }
+.surface::after { content:""; inset:0; background:linear-gradient(#04162a3d,transparent 25%,transparent 70%,#03101f7a),#281d2b09 }
+.overlay { z-index:1; overflow:visible }
+.drawing .surface { cursor:crosshair }
+.launching .surface { cursor:default }
+.zone,.border { stroke:#62f5ed; stroke-width:2.8; fill:#13cfed26; stroke-linejoin:round; filter:drop-shadow(0 1px 2px #00374a99) }
+.zone.invalid { stroke:#ff5c58; fill:#ff453422 }
+.sketch { stroke-dasharray:7 6; stroke-width:1.5 }
+.border { fill:none }
+.preview { stroke-width:1.8; stroke-dasharray:7 5 }
+.node { pointer-events:all; cursor:move; filter:drop-shadow(0 1px 2px #002735cc) }
+.node circle:last-child { fill:#f7fdff; stroke:#1bdaef; stroke-width:2.5 }
+.node:hover circle:last-child { stroke:#fff; fill:#62f5ed }
+.drawing .node:first-child { cursor:pointer }
+.route-lines,.aircraft { filter:drop-shadow(0 1px 2px #000b) }
+.flight-line,.travelled { stroke:#ffdc54; stroke-width:2.55; fill:none; stroke-linejoin:round; stroke-linecap:round }
+.travelled { stroke:#35f6fd; stroke-width:4 }
+.waypoint { fill:#ffe272; stroke:#72500a; stroke-width:.75 }
+.arrow { fill:none; stroke:#ffe370; stroke-linecap:round; stroke-linejoin:round; stroke-width:3 }
+.aircraft circle:first-child { animation:pulse 1.2s infinite; transform-origin:center; transform-box:fill-box }
+@keyframes pulse { from { transform:scale(.8) } to { transform:scale(1.4); opacity:0 } }
+.map button { min-width:36px; height:36px; border-radius:5px; color:var(--text) }
+.map button:enabled:hover { background:var(--command-accent-soft); color:var(--accent) }
+.map .tools { display:flex; align-items:center; gap:3px; position:absolute; left:49%; transform:translateX(-50%); top:var(--top); padding:5px }
+.tools .tool-label { padding:0 12px; color:var(--accent); gap:9px; font-weight:550; background:var(--command-accent-soft) }
+.tools i { height:20px; border-left:1px solid color-mix(in srgb,var(--command-muted) 35%,transparent); margin:0 5px }
+.tools .active { background:var(--accent); color:var(--command-accent-ink) }
+.draw-tip { position:absolute; top:calc(var(--top) + 55px); left:49%; transform:translateX(-50%); white-space:nowrap; padding:9px 15px; font-size:13px; pointer-events:none }
+.flight-banner { position:absolute; display:flex; gap:12px; align-items:center; left:50%; top:28px; transform:translateX(-50%); padding:6px 16px; white-space:nowrap }
+.flight-banner b { color:var(--accent); font-size:17px }
+.flight-banner button { color:var(--muted); font-size:13px; gap:4px }
+.flight-banner .icon { width:14px }
+.map .compass { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; position:absolute; width:60px; height:60px; border-radius:50%; right:calc(var(--right) + var(--space) + 16px); top:var(--top); pointer-events:none }
+.compass b { font:600 11px/12px "Segoe UI",sans-serif; color:white }
+.compass::before { content:""; position:absolute; inset:3px; border:1px dashed #a0b9d462; border-radius:50% }
+.compass::after { content:""; width:44px; height:1px; background:linear-gradient(90deg,#bbd3eb 8%,transparent 8% 92%,#bbd3eb 92%); position:absolute; left:7px; top:29px }
+.map-controls { position:absolute; right:calc(var(--right) + var(--space) + 15px); bottom:var(--top); display:grid; gap:10px }
+.map-controls>div { display:grid; padding:1px }
+.map-controls button { height:42px; width:42px; border-radius:8px }
+.map-controls button[aria-pressed=false] { color:var(--muted) }
+.map-controls button:disabled { opacity:1; color:#938497 }
+.map-controls>div button+button { border-radius:0 0 6px 6px; border-top:1px solid var(--edge) }
+.map-controls .icon { width:21px; height:21px }
+
+.map-key,.legend,.scale { display:flex; align-items:center; gap:8px }
+.map-key { position:absolute; left:49%; transform:translateX(-50%); bottom:var(--top); white-space:nowrap; gap:18px; padding:12px 16px; font-size:13px; color:var(--text); pointer-events:none }
+.legend i { width:15px; height:11px; border:2px solid #62f5ed; background:#39dcef2e }
+.legend i.line { margin-left:9px; height:3px; width:18px; background:#ffdc54; border:none }
+.scale { color:var(--muted); font-size:12px; gap:15px }
+.scale span { display:block; text-align:center; position:relative; padding-bottom:1px }
+.scale span::after { content:""; position:absolute; bottom:0; left:0; right:0; height:4px; border:solid var(--muted); border-width:0 1px 1px }
+.safe-region { position:absolute; inset:calc(var(--top) + 65px) calc(var(--right) + var(--space) + 72px) calc(var(--top) + 65px) calc(var(--left) + var(--space) + 26px); pointer-events:none }
+@media(max-width:1200px) {
+  .map-key { padding:10px 14px; gap:12px }
+  .map .compass { transform:scale(.86); transform-origin:top right }
+  .scale span { display:none }
+  .map-controls button { width:36px; height:36px }
+}
+@media(max-width:960px) {
+  .map .tools { top:11px; padding:3px; gap:0 }
+  .tools .tool-label { padding:0 9px; font-size:13px; gap:6px }
+  .draw-tip { top:59px; padding:6px 10px; font-size:12px }
+  .map-controls { bottom:54px; right:8px; gap:6px }
+  .map-controls>button:last-child { display:none }
+  .map-controls button { width:32px; height:32px; min-width:32px }
+  .map-controls .icon { width:18px; height:18px }
+  .map .compass { right:9px; top:8px; transform:scale(.8) }
+  .map-key { bottom:10px; font-size:11px; padding:8px 10px }
+  .flight-banner { font-size:12px; padding:2px 8px; gap:6px; top:10px }
+  .flight-banner b { font-size:14px }
+  .launching .compass { display:none }
+  .safe-region { inset:64px 50px 52px 12px }
+}
+@media(max-width:540px) {
+  .map .tools { left:10px; transform:none }
+  .map .compass { display:none }
+  .map-controls { top:11px; bottom:auto; right:10px }
+  .map-controls>div { display:flex }
+  .map-controls>div button+button { border:none; border-left:1px solid var(--edge); border-radius:0 6px 6px 0 }
+  .map-controls button { width:30px; min-width:30px; height:39px }
+  .safe-region { inset:68px 14px 56px }
+}
+@media(max-width:350px) { .tools i { margin:0 1px } .map .tools button { min-width:30px } }

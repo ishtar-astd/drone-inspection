@@ -1,0 +1,151 @@
+// Shared panel controls for map overlays, editors and reports.
+.command-shell .layout_main {
+  color:var(--command-text);
+  scrollbar-color:var(--command-border) var(--command-background);
+}
+.command-controls, .command-dialog, .mission-page {
+  --el-border-radius-base:var(--command-radius);
+  --el-fill-color:var(--command-raised);
+  --el-fill-color-lighter:var(--command-raised);
+  --el-disabled-bg-color:var(--command-raised);
+  --el-disabled-border-color:var(--command-border);
+  --el-disabled-text-color:var(--command-muted);
+  --el-slider-runway-bg-color:var(--command-border);
+  --el-mask-color-extra-light:var(--command-panel);
+  --el-color-primary-light-9:var(--command-accent-soft);
+}
+:is(.command-controls,.command-dialog,.mission-page) .el-button--primary.is-plain {
+  --el-button-bg-color:var(--command-accent-soft);
+  --el-button-border-color:var(--command-border);
+  --el-button-hover-text-color:var(--command-accent-ink);
+}
+.command-shell :is(.cesium-button,.esri-widget--button) {
+  color:var(--command-text);
+  background-color:var(--command-panel-glass);
+  border-color:var(--command-border);
+  border-radius:var(--command-radius);
+}
+.command-shell :is(.cesium-button,.esri-widget--button):hover {
+  background-color:var(--command-accent-soft);
+  color:var(--command-accent);
+  border-color:var(--command-accent);
+}
+.command-shell .cesium-baseLayerPicker-dropDown,
+.command-shell .cesium-sceneModePicker-wrapper .cesium-button,
+.command-shell .cesium-geocoder-input,
+.command-shell .cesium-geocoder-searchButton {
+  background-color:var(--command-panel-glass);
+  color:var(--command-text);
+  border-color:var(--command-border);
+  fill:var(--command-accent);
+}
+.command-shell .cesium-baseLayerPicker-itemLabel, .command-shell .cesium-baseLayerPicker-sectionTitle {
+  color:var(--command-text); text-shadow:none;
+}
+.command-shell .cesium-baseLayerPicker-selectedItem .cesium-baseLayerPicker-itemIcon {
+  border-color:var(--command-accent);
+}
+.command-shell .latlng {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:4px 13px;
+  align-items:center; width:max-content; max-width:calc(100% - 32px);
+  font-size:12px; line-height:1.6; border-radius:var(--command-radius); padding:6px 13px;
+  pointer-events:none;
+}
+.command-shell :is(.flight-panel,.area-drawer,.planner,.JSONbox,.airspace-panel,.module-card) {
+  --heading-mark:var(--marker,var(--command-accent));
+}
+.command-shell :is(.area-drawer,.flight-panel) {
+  border-radius:0; border-right:1px solid var(--command-border);
+  box-shadow:4px 0 24px #02132130;
+}
+.command-shell :is(.area-drawer,.flight-panel) h2 {
+  display:flex; align-items:center; text-align:left; gap:10px;
+}
+.command-shell :is(.area-drawer,.flight-panel) h2::before {
+  content:""; width:3px; height:17px; background:var(--heading-mark);
+}
+.command-shell :is(.area-drawer,.flight-panel) .stats > div {
+  border:1px solid var(--command-border);
+  background:var(--command-header); border-radius:var(--command-radius);
+}
+.command-shell :is(.area-drawer,.flight-panel) .stats strong { color:var(--command-accent); }
+.command-shell :is(.area-drawer,.flight-panel) .drawer-toggle {
+  color:var(--command-accent); border:1px solid var(--command-border); border-left:none;
+}
+.command-shell :is(.area-drawer,.flight-panel) footer { background:var(--command-header); }
+.command-shell .planning-layout .control-group {
+  background:var(--command-panel-glass); border:1px solid var(--command-border);
+  border-radius:var(--command-radius); backdrop-filter:blur(10px);
+}
+.command-shell .planning-layout .icon-btn:not(.danger) {
+  background:var(--command-raised); color:var(--command-accent); border-color:var(--command-border);
+}
+.command-shell .planning-layout .icon-btn:not(.danger):enabled:hover {
+  background:var(--command-accent-soft); border-color:var(--command-accent);
+}
+.command-shell .home-view .module-card {
+  border-radius:var(--command-radius);
+  background:var(--command-panel-glass);
+  border-color:var(--command-border);
+}
+.command-shell .home-view .card-header {
+  background:color-mix(in srgb,var(--command-header) 90%,transparent);
+  border-color:var(--command-border);
+}
+.command-shell .home-view .card-title::before { background:var(--heading-mark); }
+.command-shell .home-view .dashboard-container .icon { color:var(--command-accent); }
+.command-shell .home-view .small-card.running .icon { color:var(--command-green); }
+.command-shell .home-view .small-card.pending .icon { color:var(--command-amber); }
+.command-shell .home-view .ant-empty-description { color:var(--command-muted); }
+.command-shell .route-workspace :is(.dutyProcess,.droneinfo,.stream) {
+  background:var(--command-panel-glass); color:var(--command-text); border-radius:var(--command-radius);
+}
+.command-shell .route-workspace :is(.dutyProcess,.droneinfo) :is(.dutyTitle,.sumInfo,.item,.duty) {
+  color:var(--command-text);
+}
+.command-shell .route-workspace :is(.dutyProcess,.droneinfo) :is(.duty,.infoItem) {
+  background:var(--command-raised); border-color:var(--command-border);
+}
+.command-shell .route-workspace :is(.dutyProcess,.droneinfo) .icon path { fill:var(--command-accent); }
+
+@media screen {
+  :root[data-theme="chart"] .command-shell {
+    --chart-grid:linear-gradient(#5be6ef07 1px,transparent 1px),linear-gradient(90deg,#5be6ef07 1px,transparent 1px);
+    .video-inspector,.home-view .module-card,.planner-head,.flight-panel .stats > div,.area-drawer .stats > div {
+      background-image:var(--chart-grid); background-size:24px 24px;
+    }
+    .home-view .card-header,.JSONbox header,.airspace-panel .panel-trigger,.planner-head {
+      background-image:linear-gradient(108deg,var(--command-header),#10415a7a);
+    }
+  }
+  :root[data-theme="rhine"] .command-shell {
+    :is(.area-drawer,.flight-panel,.planner,.module-card,.airspace-panel,.JSONbox) {
+      border-top:3px solid var(--command-text);
+    }
+    :is(.area-drawer,.flight-panel) h2::before,.home-view .card-title::before {
+      width:10px; height:10px; border-radius:0; border:1px solid var(--command-text);
+    }
+    .video-inspector { background-image:radial-gradient(#25362a20 .8px,transparent 1px); background-size:12px 12px; }
+  }
+}
+@media(max-width:800px) {
+  .command-shell .latlng { max-width:92%; gap:2px 8px; font-size:11px; }
+}
+@media print {
+  .theme-drawing { display:none !important; }
+}
+
+.shp-attributes .el-table {
+  --el-table-bg-color:var(--command-panel);
+  --el-table-tr-bg-color:var(--command-panel);
+  --el-table-header-bg-color:var(--command-raised);
+  --el-table-header-text-color:var(--command-muted);
+  --el-table-text-color:var(--command-text);
+  --el-table-border-color:var(--command-border);
+  --el-table-row-hover-bg-color:var(--command-raised);
+}
+.command-shell .esri-ui-corner .esri-widget--button { border-radius:0; }
+.command-shell .planning-layout .icon-btn.danger { color:#fff; }
+.command-shell .mission-page .command-panel { border-radius:var(--command-radius); }
+.command-shell .video-inspector .movie,.command-shell .video-inspector aside>section { border-radius:var(--command-radius); }
+.command-shell .command-view .el-button--danger.is-plain:disabled { background:var(--command-raised); color:var(--command-muted); border-color:var(--command-border); opacity:.6; }

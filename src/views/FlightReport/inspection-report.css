@@ -1,0 +1,9 @@
+.inspection-report > section { padding:20px; overflow:auto; }
+.inspection-report h2 { margin:0 0 12px; padding-left:10px; border-left:3px solid var(--command-accent); font-size:17px; }
+.inspection-report p,.inspection-report li { color:var(--command-muted); line-height:1.9; }
+.inspection-report table { width:100%; min-width:520px; border-collapse:collapse; }
+.inspection-report td,.inspection-report th { border-bottom:1px solid var(--command-border); padding:12px; text-align:left; }
+.inspection-report th { background:var(--command-raised); color:var(--command-muted); }
+.example-images { display:flex; flex-wrap:wrap; gap:16px; }
+.example-images img { max-width:100%; border-radius:var(--command-radius); }
+.example-title { padding-top:5px; text-align:center; }

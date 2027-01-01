@@ -1,0 +1,19 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "1025-70e7-9d97-5715",
+      "type": "Feature",     
+      "geofence_type": "nfz",   
+      "geometry": {
+          "type": "Point", 
+          "coordinates": [25.41512807678825, 4.642350757553345]
+        },
+      "properties": {
+          "subType": "Circle",
+          "radius": 1000,  
+          "enable": true 
+        }
+    }
+  ]
+}

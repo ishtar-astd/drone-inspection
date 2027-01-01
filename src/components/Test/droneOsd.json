@@ -1,0 +1,166 @@
+{
+    "bid": "00000000-0000-0000-0000-000000000000",
+    "data": {
+        "67-0-0": {
+            "gimbal_pitch": 0,
+            "gimbal_roll": -0.2,
+            "gimbal_yaw": 108.3,
+            "payload_index": "67-0-0",
+            "thermal_current_palette_style": 0,
+            "thermal_gain_mode": 2,
+            "thermal_global_temperature_max": 12.852350234985352,
+            "thermal_global_temperature_min": 10.228601455688477,
+            "thermal_isotherm_lower_limit": -20,
+            "thermal_isotherm_state": 0,
+            "thermal_isotherm_upper_limit": 150,
+            "zoom_factor": 0.56782334384858046
+        },
+        "activation_time": 1734385419,
+        "attitude_head": 108.4,
+        "attitude_pitch": 4.7,
+        "attitude_roll": 0.6,
+        "battery": {
+            "batteries": [
+                {
+                    "capacity_percent": 86,
+                    "firmware_version": "08.75.02.23",
+                    "high_voltage_storage_days": 0,
+                    "index": 0,
+                    "loop_times": 0,
+                    "sn": "4ERKMAR6G62Z85",
+                    "sub_type": 0,
+                    "temperature": 22,
+                    "type": 0,
+                    "voltage": 16718
+                }
+            ],
+            "capacity_percent": 86,
+            "landing_power": 0,
+            "remain_flight_time": 0,
+            "return_home_power": 0
+        },
+        "cameras": [
+            {
+                "camera_mode": 0,
+                "ir_metering_mode": 0,
+                "ir_metering_point": {
+                    "temperature": 0,
+                    "x": 0.5,
+                    "y": 0.5
+                },
+                "ir_zoom_factor": 2,
+                "liveview_world_region": {
+                    "bottom": 0.56915879249572754,
+                    "left": 0.41490349173545837,
+                    "right": 0.54797941446304321,
+                    "top": 0.43733429908752441
+                },
+                "payload_index": "67-0-0",
+                "photo_state": 0,
+                "photo_storage_settings": [
+                    "current",
+                    "vision",
+                    "ir"
+                ],
+                "record_time": 0,
+                "recording_state": 0,
+                "remain_photo_num": 7961,
+                "remain_record_duration": 0,
+                "screen_split_enable": false,
+                "wide_calibrate_farthest_focus_value": 0,
+                "wide_calibrate_nearest_focus_value": 0,
+                "wide_exposure_mode": 1,
+                "wide_exposure_value": 16,
+                "wide_focus_mode": 0,
+                "wide_focus_state": 0,
+                "wide_focus_value": 0,
+                "wide_iso": 6,
+                "wide_max_focus_value": 0,
+                "wide_min_focus_value": 0,
+                "wide_shutter_speed": 33,
+                "zoom_calibrate_farthest_focus_value": 0,
+                "zoom_calibrate_nearest_focus_value": 0,
+                "zoom_exposure_mode": 1,
+                "zoom_exposure_value": 16,
+                "zoom_factor": 7,
+                "zoom_focus_mode": 0,
+                "zoom_focus_state": 0,
+                "zoom_focus_value": 0,
+                "zoom_iso": 6,
+                "zoom_max_focus_value": 0,
+                "zoom_min_focus_value": 0,
+                "zoom_shutter_speed": 33
+            }
+        ],
+        "distance_limit_status": {
+            "distance_limit": 5000,
+            "is_near_distance_limit": 0,
+            "state": 0
+        },
+        "elevation": 0,
+        "exit_wayline_when_rc_lost": 0,
+        "firmware_version": "10.01.0017",
+        "gear": 1,
+        "height": -76.99957275390625,
+        "height_limit": 0,
+        "home_distance": 0,
+        "horizontal_speed": 0,
+        "is_near_height_limit": 0,
+        "latitude": 0,
+        "longitude": 0,
+        "maintain_status": {
+            "maintain_status_array": [
+                {
+                    "last_maintain_flight_sorties": 0,
+                    "last_maintain_flight_time": 0,
+                    "last_maintain_time": 0,
+                    "last_maintain_type": 1,
+                    "state": 0
+                },
+                {
+                    "last_maintain_flight_sorties": 0,
+                    "last_maintain_flight_time": 0,
+                    "last_maintain_time": 0,
+                    "last_maintain_type": 2,
+                    "state": 0
+                },
+                {
+                    "last_maintain_flight_sorties": 0,
+                    "last_maintain_flight_time": 0,
+                    "last_maintain_time": 0,
+                    "last_maintain_type": 3,
+                    "state": 0
+                }
+            ]
+        },
+        "mode_code": 0,
+        "night_lights_state": 0,
+        "obstacle_avoidance": {
+            "downside": 1,
+            "horizon": 1,
+            "upside": 0
+        },
+        "position_state": {
+            "gps_number": 0,
+            "is_fixed": 0,
+            "quality": 0,
+            "rtk_number": 0
+        },
+        "rc_lost_action": 2,
+        "rth_altitude": 100,
+        "storage": {
+            "total": 60382000,
+            "used": 2000
+        },
+        "total_flight_distance": 0,
+        "total_flight_sorties": 0,
+        "total_flight_time": 0,
+        "track_id": "",
+        "vertical_speed": 0,
+        "wind_direction": 0,
+        "wind_speed": 0
+    },
+    "tid": "00000000-0000-0000-0000-000000000000",
+    "timestamp": 1734436180020,
+    "gateway": "DEMO_M3T_GATEWAY"
+}
